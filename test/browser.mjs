@@ -19,7 +19,7 @@ try {
   page.setDefaultTimeout(10000);
   const errors = [], operations = [];
   page.on("pageerror", error => errors.push(error.message));
-  let unavailable = false, checkoutCount = 0, completionCount = 0;
+  let unavailable = false, uncertainCompletion = false, checkoutCount = 0, completionCount = 0;
   const money = amount => ({ amount, currency: "TND" });
   const variant = (id, name, amount, stock) => ({
     id, name, trackInventory: true, quantityAvailable: stock, quantityLimitPerCustomer: null,
@@ -65,6 +65,7 @@ try {
         case "CheckoutQuote": data = { checkout }; break;
         case "CompleteCheckout":
           completionCount++;
+          if (uncertainCompletion) return route.fulfill({ status: 503, headers });
           data = { checkoutComplete: { order: { id: "order", number: "123" }, errors: [], confirmationNeeded: false } }; break;
         default: throw new Error("Unexpected GraphQL operation " + operation);
       }
@@ -101,6 +102,41 @@ try {
   await page.getByRole("heading", { name: "Merci pour votre commande." }).waitFor();
   assert.equal(checkoutCount, 1); assert.equal(completionCount, 1);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("zain-cart"))), []);
+  assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), null);
+  // A lost completion response must not allow a new order after a reload.
+  uncertainCompletion = true;
+  await page.goto(origin + "/shop/cream");
+  await page.getByRole("button", { name: "100 ml", exact: true }).click();
+  await page.getByRole("button", { name: "Ajouter au panier", exact: true }).click();
+  await page.locator(".drawer.open").getByRole("button", { name: "Passer la commande" }).click();
+  await page.getByLabel("Nom et prénom").fill("Test Client");
+  await page.locator('input[maxlength="8"]').fill("20123456");
+  await page.getByLabel("Email", { exact: true }).fill("buyer@example.test");
+  await page.getByLabel("Gouvernorat", { exact: true }).selectOption("Tunis");
+  await page.getByLabel("Délégation", { exact: true }).selectOption("Le Bardo");
+  await page.getByLabel("Code postal", { exact: true }).fill("2000");
+  await page.getByLabel("Adresse détaillée").fill("Rue de test");
+  await page.getByRole("button", { name: "Calculer la livraison" }).click();
+  await page.getByLabel("Livraison", { exact: true }).selectOption("delivery2");
+  await page.getByRole("button", { name: "Vérifier le total" }).click();
+  await page.getByText("Total à payer", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Confirmer la commande" }).click();
+  await page.getByText("Une commande précédente pourrait avoir été enregistrée.", { exact: false }).waitFor();
+  assert.equal(completionCount, 2);
+  assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), "1");
+  await page.reload();
+  await page.getByText("Une commande précédente pourrait avoir été enregistrée.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Calculer la livraison" }).isDisabled(), true);
+  assert.equal(completionCount, 2);
+  await page.getByRole("button", { name: "Le vendeur a confirmé qu’aucune commande n’existe" }).click({ trial: true });
+  page.once("dialog", dialog => dialog.dismiss());
+  await page.getByRole("button", { name: "Le vendeur a confirmé qu’aucune commande n’existe" }).click();
+  assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), "1");
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Le vendeur a confirmé qu’aucune commande n’existe" }).click();
+  await page.getByText("Une commande précédente pourrait avoir été enregistrée.", { exact: false }).waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), null);
+  assert.equal(completionCount, 2);
   unavailable = true;
   await page.goto(origin + "/shop/cream");
   await page.getByRole("button", { name: "Réessayer" }).waitFor();
