@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError } from "../src/commerce.js";
+import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError, hasPendingOrder, beginOrderAttempt, finishOrderAttempt } from "../src/commerce.js";
 
 const money=(amount,currency="TND")=>({amount,currency});
 const variant=(id,amount,quantityAvailable=5,currency="TND")=>({id,name:id,trackInventory:true,quantityAvailable,pricing:{price:{gross:money(amount,currency)}}});
@@ -73,4 +73,26 @@ test("completion requires a real order",async()=>{
 test("checkout rejects fabricated or incomplete contact information",async()=>{
  await assert.rejects(prepareCheckout(cart,{...form,email:"invalid"},()=>assert.fail("network called")),CommerceError);
  await assert.rejects(prepareCheckout(cart,{...form,postalCode:""},()=>assert.fail("network called")),CommerceError);
+});
+
+function memoryStorage() {
+ const values = new Map();
+ return { getItem: key => values.get(key) ?? null, setItem: (key,value) => values.set(key,value), removeItem: key => values.delete(key), values };
+}
+test("pending order survives remount and prevents repeat confirmation",()=>{
+ const storage=memoryStorage();
+ assert.equal(hasPendingOrder(storage),false);
+ assert.equal(beginOrderAttempt(storage),true);
+ assert.equal(hasPendingOrder(storage),true);
+ assert.equal(beginOrderAttempt(storage),false);
+ assert.deepEqual([...storage.values.entries()],[["zain-order-pending","1"]]);
+ assert.equal(finishOrderAttempt(storage),true);
+ assert.equal(hasPendingOrder(storage),false);
+ assert.equal(beginOrderAttempt(storage),true);
+});
+test("order confirmation fails closed if persistent storage is unavailable",()=>{
+ const storage={getItem:()=>null,setItem:()=>{throw new Error("storage unavailable");}};
+ assert.throws(()=>beginOrderAttempt(storage),/storage unavailable/);
+ assert.equal(hasPendingOrder({getItem:()=>{throw new Error("storage unavailable");}}),false);
+ assert.equal(finishOrderAttempt({removeItem:()=>{throw new Error("storage unavailable");}}),false);
 });
