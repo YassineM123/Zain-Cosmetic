@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError, hasPendingOrder, beginOrderAttempt, finishOrderAttempt } from "../src/commerce.js";
+import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError, hasPendingOrder, beginOrderAttempt, finishOrderAttempt, filterCatalog } from "../src/commerce.js";
 
 const money=(amount,currency="TND")=>({amount,currency});
 const variant=(id,amount,quantityAvailable=5,currency="TND")=>({id,name:id,trackInventory:true,quantityAvailable,pricing:{price:{gross:money(amount,currency)}}});
@@ -95,4 +95,20 @@ test("order confirmation fails closed if persistent storage is unavailable",()=>
  assert.throws(()=>beginOrderAttempt(storage),/storage unavailable/);
  assert.equal(hasPendingOrder({getItem:()=>{throw new Error("storage unavailable");}}),false);
  assert.equal(finishOrderAttempt({removeItem:()=>{throw new Error("storage unavailable");}}),false);
+});
+
+test("catalog filters by accent-insensitive search, variant and category",()=>{
+ const second=normalizeProduct(node({slug:"perfume",name:"Parfum",category:{slug:"perfume",name:"Parfums"},variants:[variant("100ml",15)]}));
+ assert.deepEqual(filterCatalog([product,second],{query:"creme 50ml"}).map(p=>p.slug),["cream"]);
+ assert.deepEqual(filterCatalog([product,second],{category:"perfume",query:"parfum"}).map(p=>p.slug),["perfume"]);
+ assert.deepEqual(filterCatalog([product,second],{query:"inexistant"}),[]);
+});
+test("catalog availability and price sorting preserve original order",()=>{
+ const unavailable=normalizeProduct(node({slug:"sold-out",variants:[variant("only",10,0)]}));
+ const expensive=normalizeProduct(node({slug:"premium",variants:[variant("only",50)]}));
+ const catalogue=[expensive,product,unavailable];
+ assert.deepEqual(filterCatalog(catalogue,{inStock:true}).map(p=>p.slug),["premium","cream"]);
+ assert.deepEqual(filterCatalog(catalogue,{sort:"price-asc"}).map(p=>p.slug),["sold-out","cream","premium"]);
+ assert.deepEqual(filterCatalog(catalogue,{sort:"price-desc",inStock:true}).map(p=>p.slug),["premium","cream"]);
+ assert.deepEqual(catalogue.map(p=>p.slug),["premium","cream","sold-out"]);
 });
