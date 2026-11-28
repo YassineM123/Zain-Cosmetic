@@ -75,6 +75,17 @@ try {
       await route.fulfill({ status: 500, headers, json: { errors: [{ message: error.message }] } });
     }
   });
+  await page.goto(origin + "/shop/categories/all");
+  await page.getByText("1 produit", { exact: true }).waitFor();
+  await page.getByLabel("Rechercher", { exact: true }).fill("creme");
+  await page.getByText("1 produit", { exact: true }).waitFor();
+  await page.getByLabel("En stock uniquement").check();
+  await page.getByLabel("Trier").selectOption("price-desc");
+  await page.getByLabel("Rechercher", { exact: true }).fill("inexistant");
+  await page.getByText("0 produits — aucun résultat pour ces filtres.", { exact: true }).waitFor();
+  await page.getByLabel("Rechercher", { exact: true }).clear();
+  await page.getByText("1 produit", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "mobile catalogue must not overflow");
   await page.goto(origin + "/shop/cream");
   await page.getByRole("heading", { name: "Crème de test", exact: true }).waitFor();
   await page.getByRole("button", { name: "100 ml", exact: true }).click();
@@ -128,7 +139,6 @@ try {
   await page.getByText("Une commande précédente pourrait avoir été enregistrée.", { exact: false }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Calculer la livraison" }).isDisabled(), true);
   assert.equal(completionCount, 2);
-  await page.getByRole("button", { name: "Le vendeur a confirmé qu’aucune commande n’existe" }).click({ trial: true });
   page.once("dialog", dialog => dialog.dismiss());
   await page.getByRole("button", { name: "Le vendeur a confirmé qu’aucune commande n’existe" }).click();
   assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), "1");
