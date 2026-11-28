@@ -29,3 +29,7 @@ test-results/
 # Marketing service state and secrets
 marketing-server/.env
 marketing-server/state/
+
+# Social CRM secrets and customer data
+crm/.env
+crm/state/

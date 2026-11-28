@@ -25,6 +25,10 @@ The storefront adds catalogue search, price sorting, in-stock filtering and brow
 
 Consent-based Meta Pixel events, order attribution, paid-order Conversions API and a protected standalone marketing dashboard. See [setup and acceptance](marketing-server/README.md). All server credentials stay outside Vite; the service is opt-in and independent of the storefront.
 
+## Social Commerce & CRM — Phase 4
+
+Optional standalone staff inbox for Meta messaging, CRM contacts, Saleor order history and draft creation. See [CRM setup and acceptance](crm/README.md). No new credentials are required for the existing storefront.
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

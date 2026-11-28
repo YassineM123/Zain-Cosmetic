@@ -1,0 +1,16 @@
+# Phase 4 — Zain Social CRM
+
+Standalone Node 22 service, SQLite persistent local database, no changes to Saleor admin. The three channel connectors handle incoming messages via signed Meta webhooks and agent-initiated text replies inside the standard 24-hour service window. Non-text events show a notice; no attachment downloads, automated outbound campaigns or historical backfill.
+
+## Setup
+Copy crm/.env.example to crm/.env and fill in real credentials outside Git. Generate distinct strong CRM password, form secret and Meta webhook verify token. Use the Meta app secret and approved permissions for WhatsApp Cloud API, Messenger and Instagram Messaging (Facebook Login / linked professional account). For Instagram, supply the account ID and appropriate Page access token. Confirm app version and permissions in the Meta developer dashboard. Configure the webhook URL https://YOUR_HOST/webhooks/meta, verify token, message subscriptions and HTTPS reverse proxy. The service binds to localhost, not a public interface. Restrict the CRM dashboard to staff/VPN and apply rate limits. Use a separate least-privilege Saleor app with MANAGE_ORDERS and product access for a TND channel. SALEOR_CHANNEL_ID is the Saleor global channel ID, SALEOR_CHANNEL is the channel slug. Start with npm run crm:start, browse http://127.0.0.1:8788, username admin.
+
+## Workflow
+- Incoming messages are verified with HMAC-SHA256, scoped to configured business accounts, deduplicated by contact/provider ID and stored in SQLite. Contact identities remain channel scoped, not automatically merged.
+- Search/filter by channel and stage. Save customer-confirmed email, name and notes. View recent Saleor order history and paid-order count for that email; the segment Prospect/Client/Fidèle is derived, not guessed. No automatic loyalty credits or discounts.
+- Reply manually inside the 24-hour window. Messages show as sent only after Meta returns an ID (not delivery/read receipt). Do not retry uncertain requests without checking the provider.
+- Create a Saleor draft from current catalogue variants and quantities; prices are resolved by Saleor. A draft is not a final order. Complete shipping address, shipping method, payment and customer confirmation in the Saleor dashboard. Duplicate submission keys are persisted; uncertain external outcomes require reconciliation before retry. The reference can be found in Saleor using the externalReference zain-crm-<action key>.
+- CRM state includes personal messages and contacts. Set access policy, retention, deletion/export process, encrypted storage and backups before live use. No public-facing access. Single shared administrator credential is suitable for local staging only; individual staff accounts and audit identity are a production prerequisite.
+
+## Acceptance
+npm test, npm run build, browser/schema contract check in CI. In staging, connect each actual Meta channel, receive a signed message and reply once, replay webhook, test expiry of reply window, create a draft and verify it in Saleor. Verify history with a known customer email. Provider approvals, live account credentials, media support and a production loyalty/rewards programme are not delivered by this baseline.

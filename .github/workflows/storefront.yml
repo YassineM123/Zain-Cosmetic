@@ -1,7 +1,7 @@
 name: Storefront validation
 on:
   push:
-    branches: [main, feature/phase-1-commerce-foundation, feature/phase-2-commerce-operations, feature/phase-3-marketing-intelligence]
+    branches: [main, feature/phase-1-commerce-foundation, feature/phase-2-commerce-operations, feature/phase-3-marketing-intelligence, feature/phase-4-social-crm]
   pull_request:
     branches: [main, feature/phase-1-commerce-foundation]
 permissions:
@@ -19,6 +19,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node --check marketing-server/server.js
+      - run: node --check crm/server.js
       - name: Validate local Docker configuration
         working-directory: saleor-backend
         run: |
