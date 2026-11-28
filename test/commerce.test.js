@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError } from "../src/commerce.js";
+import { normalizeProduct, loadCatalog, readCart, reconcileCart, cartReferences, addCartItem, prepareCheckout, selectDelivery, refreshQuote, completeCheckout, CommerceError, hasPendingOrder, beginOrderAttempt, finishOrderAttempt, filterCatalog } from "../src/commerce.js";
 
 const money=(amount,currency="TND")=>({amount,currency});
 const variant=(id,amount,quantityAvailable=5,currency="TND")=>({id,name:id,trackInventory:true,quantityAvailable,pricing:{price:{gross:money(amount,currency)}}});
@@ -73,4 +73,42 @@ test("completion requires a real order",async()=>{
 test("checkout rejects fabricated or incomplete contact information",async()=>{
  await assert.rejects(prepareCheckout(cart,{...form,email:"invalid"},()=>assert.fail("network called")),CommerceError);
  await assert.rejects(prepareCheckout(cart,{...form,postalCode:""},()=>assert.fail("network called")),CommerceError);
+});
+
+function memoryStorage() {
+ const values = new Map();
+ return { getItem: key => values.get(key) ?? null, setItem: (key,value) => values.set(key,value), removeItem: key => values.delete(key), values };
+}
+test("pending order survives remount and prevents repeat confirmation",()=>{
+ const storage=memoryStorage();
+ assert.equal(hasPendingOrder(storage),false);
+ assert.equal(beginOrderAttempt(storage),true);
+ assert.equal(hasPendingOrder(storage),true);
+ assert.equal(beginOrderAttempt(storage),false);
+ assert.deepEqual([...storage.values.entries()],[["zain-order-pending","1"]]);
+ assert.equal(finishOrderAttempt(storage),true);
+ assert.equal(hasPendingOrder(storage),false);
+ assert.equal(beginOrderAttempt(storage),true);
+});
+test("order confirmation fails closed if persistent storage is unavailable",()=>{
+ const storage={getItem:()=>null,setItem:()=>{throw new Error("storage unavailable");}};
+ assert.throws(()=>beginOrderAttempt(storage),/storage unavailable/);
+ assert.equal(hasPendingOrder({getItem:()=>{throw new Error("storage unavailable");}}),false);
+ assert.equal(finishOrderAttempt({removeItem:()=>{throw new Error("storage unavailable");}}),false);
+});
+
+test("catalog filters by accent-insensitive search, variant and category",()=>{
+ const second=normalizeProduct(node({slug:"perfume",name:"Parfum",category:{slug:"perfume",name:"Parfums"},variants:[variant("100ml",15)]}));
+ assert.deepEqual(filterCatalog([product,second],{query:"creme 50ml"}).map(p=>p.slug),["cream"]);
+ assert.deepEqual(filterCatalog([product,second],{category:"perfume",query:"parfum"}).map(p=>p.slug),["perfume"]);
+ assert.deepEqual(filterCatalog([product,second],{query:"inexistant"}),[]);
+});
+test("catalog availability and price sorting preserve original order",()=>{
+ const unavailable=normalizeProduct(node({slug:"sold-out",variants:[variant("only",10,0)]}));
+ const expensive=normalizeProduct(node({slug:"premium",variants:[variant("only",50)]}));
+ const catalogue=[expensive,product,unavailable];
+ assert.deepEqual(filterCatalog(catalogue,{inStock:true}).map(p=>p.slug),["premium","cream"]);
+ assert.deepEqual(filterCatalog(catalogue,{sort:"price-asc"}).map(p=>p.slug),["sold-out","cream","premium"]);
+ assert.deepEqual(filterCatalog(catalogue,{sort:"price-desc",inStock:true}).map(p=>p.slug),["premium","cream"]);
+ assert.deepEqual(catalogue.map(p=>p.slug),["premium","cream","sold-out"]);
 });

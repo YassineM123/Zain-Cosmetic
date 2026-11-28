@@ -17,6 +17,10 @@ The selected Saleor channel must be active, use TND, contain published products 
 
 Production deployment requires HTTPS, a public API URL (never localhost), approved origins, a secret store, backups, rate limits and SPA fallback routing. This branch is not a production deployment. Catalogue data and order creation must still be verified against a configured Saleor instance.
 
+## Storefront — Phase 2
+
+The storefront adds catalogue search, price sorting, in-stock filtering and browser-local protection against repeat order attempts after an uncertain response. Review the [Phase 2 operations and staging acceptance checklist](saleor-backend/phase-2-operations.md) before enabling live orders.
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

@@ -214,3 +214,35 @@ export async function completeCheckout(id, request = graphql) {
   }
   return payload.order;
 }
+
+// Persist only an order-attempt marker, never customer data or checkout tokens.
+export function hasPendingOrder(storage) {
+  try { return (storage ?? globalThis.localStorage).getItem("zain-order-pending") === "1"; }
+  catch { return false; }
+}
+
+export function beginOrderAttempt(storage) {
+  const target = storage ?? globalThis.localStorage;
+  if (target.getItem("zain-order-pending") === "1") return false;
+  target.setItem("zain-order-pending", "1");
+  return true;
+}
+
+export function finishOrderAttempt(storage) {
+  try { (storage ?? globalThis.localStorage).removeItem("zain-order-pending"); return true; }
+  catch { return false; }
+}
+
+export function filterCatalog(products, {category="all",query="",inStock=false,sort="default"}={}) {
+  const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("fr-TN").trim();
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const filtered = products.filter(product => {
+    if (category !== "all" && product.category !== category) return false;
+    if (inStock && !product.variants.some(variant => variant.limit > 0)) return false;
+    const searchable = normalize([product.name, product.label, ...product.variants.map(variant => variant.name)].join(" "));
+    return terms.every(term => searchable.includes(term));
+  });
+  if (sort === "price-asc") filtered.sort((a,b) => a.price-b.price);
+  if (sort === "price-desc") filtered.sort((a,b) => b.price-a.price);
+  return filtered;
+}
