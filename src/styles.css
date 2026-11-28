@@ -15,3 +15,6 @@
 .catalog-stock input{accent-color:var(--green);width:18px;height:18px}
 .catalog-count{margin:0 8% 20px}
 @media(max-width:600px){.catalog-controls{margin:0 5% 20px;gap:12px}.catalog-controls label:first-child{flex-basis:100%}.catalog-controls label:nth-child(2){flex:1 1 130px}.catalog-count{margin:0 5% 16px}}
+
+/* Optional marketing consent, independent from checkout. */
+.marketing-consent{position:fixed;z-index:1000;bottom:1rem;left:1rem;right:1rem;max-width:720px;margin:auto;background:#fff;color:#1d241b;padding:1rem 1.25rem;border:1px solid #bbc2a9;box-shadow:0 6px 32px #0002;border-radius:12px;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.marketing-consent p{font-size:.9rem;margin:.5rem 0}.marketing-actions{display:flex;gap:.5rem;flex-wrap:wrap}.marketing-actions button{padding:.65rem 1rem;border:1px solid #556049;border-radius:6px;cursor:pointer}

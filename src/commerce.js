@@ -168,7 +168,7 @@ export async function prepareCheckout(cart, form, request = graphql) {
   const created = result(await request(`mutation CreateCheckout($input: CheckoutCreateInput!) {
     checkoutCreate(input: $input) { checkout { id } errors { message code } }
   }`, { input: { channel, email: form.email.trim(), lines: cart.map(x => ({ variantId: x.variantId, quantity: x.qty })),
-    shippingAddress: address, billingAddress: address } }), "checkoutCreate");
+    shippingAddress: address, billingAddress: address, ...(form.marketingMetadata?.length ? {metadata:form.marketingMetadata} : {}) } }), "checkoutCreate");
   if (!created.checkout?.id) throw new Error("Le serveur n'a pas créé le panier.");
   const id = created.checkout.id;
   const options = result(await request(`mutation CalculateDelivery($id: ID!) {

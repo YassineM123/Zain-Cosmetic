@@ -21,6 +21,10 @@ Production deployment requires HTTPS, a public API URL (never localhost), approv
 
 The storefront adds catalogue search, price sorting, in-stock filtering and browser-local protection against repeat order attempts after an uncertain response. Review the [Phase 2 operations and staging acceptance checklist](saleor-backend/phase-2-operations.md) before enabling live orders.
 
+## Marketing Intelligence — Phase 3
+
+Consent-based Meta Pixel events, order attribution, paid-order Conversions API and a protected standalone marketing dashboard. See [setup and acceptance](marketing-server/README.md). All server credentials stay outside Vite; the service is opt-in and independent of the storefront.
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.
