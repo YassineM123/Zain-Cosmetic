@@ -97,13 +97,14 @@ function Article({a}){return <main className="page article-page"><PageHero eyebr
 function Contact(){return <main className="page"><PageHero eyebrow="Nous sommes là" title="Contactez-nous" text="Une question sur un produit, votre commande ou votre routine ? Écrivez-nous."/><section className="contact-grid"><div><h2>Parlons beauté</h2><p>Tunis, Tunisie</p><p>contact@zaincosmetic.tn</p><p>+216 00 000 000</p><p>Lun–Sam · 9h–18h</p></div><form onSubmit={e=>{e.preventDefault();alert('Merci ! Votre message a été envoyé.')}}><label>Nom<input required/></label><label>Email<input type="email" required/></label><label>Téléphone<input/></label><label>Message<textarea rows="6" required/></label><button className="dark-button">Envoyer le message</button></form></section></main>}
 function Policy({refund=false}){return <main className="page"><PageHero eyebrow="Informations" title={refund?'Retours & remboursements':'Conditions générales'}/><article className="policy"><h2>{refund?'Notre politique de retour':'Utilisation du site'}</h2><p>Les présentes informations s’appliquent aux achats effectués auprès de Zain Cosmetic en Tunisie.</p><h2>{refund?'Délai et conditions':'Commandes et prix'}</h2><p>{refund?'Vous pouvez demander un retour dans les 7 jours suivant la réception, si le produit est non ouvert, non utilisé et dans son emballage d’origine.':'Les prix sont affichés en dinars tunisiens. La commande est confirmée après validation de vos coordonnées et de la disponibilité des produits.'}</p><h2>Livraison</h2><p>Les délais sont indicatifs et peuvent varier selon la région. Nous vous informons en cas de retard exceptionnel.</p><h2>Besoin d’aide ?</h2>{refund?<><p>Pour demander un retour, contactez Zain Cosmetic en indiquant votre numéro de commande, le produit concerné et le motif. Attendez les instructions du vendeur avant de renvoyer le colis.</p><p><a href={brand.facebook} target="_blank" rel="noopener noreferrer">Contacter Zain Cosmetic sur Facebook</a></p><p>L’envoi d’un message ne signifie pas qu’un retour est accepté ou qu’un remboursement est effectué.</p></>:<p>Contactez-nous à contact@zaincosmetic.tn pour toute question.</p>}</article></main>}
 function Checkout(){
- const{cart,clear,go,catalog}=useStore(), governorates=Object.keys(tunisia);
+ const{cart,clear,go,catalog,choice}=useStore(), governorates=Object.keys(tunisia);
  const[form,setForm]=useState({fullName:'',phone:'',email:'',governorate:'',delegation:'',postalCode:'',address:''});
  const[status,setStatus]=useState({loading:false,error:'',order:null});
  const[prepared,setPrepared]=useState(null),[method,setMethod]=useState(''),[quote,setQuote]=useState(null);
  const[uncertain,setUncertain]=useState(()=>hasPendingOrder());
  const busy=useRef(false);
- const signature=JSON.stringify(cartReferences(cart));
+ const marketingMetadata=choice==='yes'?attributionMetadata(localStorage,sessionStorage):[];
+ const signature=JSON.stringify([cartReferences(cart),marketingMetadata]);
  const active=prepared?.signature===signature?prepared:null;
  const currentQuote=active?quote:null;
  const set=(key,value)=>{setPrepared(null);setQuote(null);setForm(f=>({...f,[key]:value,...(key==='governorate'?{delegation:''}:{})}));};
@@ -116,7 +117,7 @@ function Checkout(){
   let completing=false;
   try{
    if(!active){
-    const next=await prepareCheckout(cart,{...form,phone:'+216'+form.phone,marketingMetadata:attributionMetadata(localStorage,sessionStorage)});
+    const next=await prepareCheckout(cart,{...form,phone:'+216'+form.phone,marketingMetadata});
     setPrepared({...next,signature});setMethod(next.methods.length===1?next.methods[0].id:'');setQuote(null);
     track("InitiateCheckout",lineEvent(cart));
    }else if(!currentQuote){
@@ -124,6 +125,7 @@ function Checkout(){
     setQuote(await selectDelivery(active.id,method));
    }else{
     const latest=await refreshQuote(active.id);
+    if(JSON.stringify(attributionMetadata(localStorage,sessionStorage))!==JSON.stringify(marketingMetadata)){setPrepared(null);setQuote(null);throw new CommerceError('Vos préférences marketing ont changé. Vérifiez à nouveau la livraison.');}
     if(JSON.stringify(latest)!==JSON.stringify(currentQuote)){
      setQuote(latest);throw new CommerceError('Le total a changé. Vérifiez le nouveau montant avant de confirmer.');
     }
@@ -196,12 +198,12 @@ function App(){
   }
   try{localStorage.setItem('zain-cart',JSON.stringify(next));}catch{/* Checkout remains available without storage. */}
  },[ready,cart,entries]);
- const api=useMemo(()=>({path,go:n=>{history.pushState({},'',n);setPath(n);scrollTo(0,0)},menu,setMenu,search,setSearch,cartOpen,setCart,cart,products,catalog,cartNotice,setMarketingOpen,
+ const api=useMemo(()=>({path,go:n=>{history.pushState({},'',n);setPath(n);scrollTo(0,0)},menu,setMenu,search,setSearch,cartOpen,setCart,cart,products,catalog,cartNotice,setMarketingOpen,choice,
   reloadCatalog:()=>setRevision(v=>v+1),clear:()=>setItems([]),
   add:(p,q=1,variantId=p.variantId)=>{if(!ready)return;const variant=p.variants.find(v=>v.id===variantId);const previous=cart.find(x=>x.variantId===variantId)?.qty||0;const added=Math.min(q,Math.max(0,(variant?.limit||0)-previous));if(added>0)track('AddToCart',lineEvent([{variantId,qty:added,price:variant.price}]));setItems(c=>addCartItem(c,p,q,variantId));setCart(true);},
   remove:id=>setItems(c=>c.filter(x=>x.variantId!==id)),
   change:(id,d)=>setItems(c=>c.map(x=>{if(x.variantId!==id)return x;const line=cart.find(v=>v.variantId===id);return line?{...x,qty:Math.max(1,Math.min(line.limit,x.qty+d))}:x;}))
- }),[path,menu,search,cartOpen,cart,products,catalog,cartNotice,ready]);
+ }),[path,menu,search,cartOpen,cart,products,catalog,cartNotice,ready,choice]);
  return <Store.Provider value={api}><Layout><Router/></Layout><MarketingPreferences open={marketingOpen} choice={choice} onClose={()=>setMarketingOpen(false)} onChoice={chooseMarketing}/></Store.Provider>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { buildSchema, parse, validate } from "graphql";
+import {ordersQuery,orderQuery} from "../marketing-server/lib.js";
 
 const schema = buildSchema(await readFile(process.argv[2], "utf8"));
+for(const query of [ordersQuery,orderQuery,`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
 const origin = "http://127.0.0.1:4173";
 let browser;
@@ -53,6 +55,7 @@ try {
           assert.deepEqual(variables.input.lines, [{ variantId: "v2", quantity: 1 }]);
           assert.equal(variables.input.email, "buyer@example.test");
           assert.equal(variables.input.shippingAddress.postalCode, "2000");
+          assert.deepEqual(variables.input.metadata,checkoutCount===1?[{key:"zain_marketing_consent",value:"yes"},{key:"zain_meta_campaign_id",value:"12345"}]:undefined);
           data = { checkoutCreate: { checkout: { id: "checkout" }, errors: [] } }; break;
         case "CalculateDelivery":
           data = { deliveryOptionsCalculate: { deliveries: [
@@ -75,7 +78,11 @@ try {
       await route.fulfill({ status: 500, headers, json: { errors: [{ message: error.message }] } });
     }
   });
-  await page.goto(origin + "/shop/categories/all");
+  await page.goto(origin + "/shop/categories/all?utm_source=fb&utm_id=12345");
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("zain-meta-campaign")),null);
+  await page.getByRole("button",{name:"Préférences marketing",exact:true}).click();
+  await page.getByRole("button",{name:"Accepter",exact:true}).click();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("zain-meta-campaign")),"12345");
   await page.getByText("1 produit", { exact: true }).waitFor();
   await page.getByLabel("Rechercher", { exact: true }).fill("creme");
   await page.getByText("1 produit", { exact: true }).waitFor();
@@ -114,6 +121,9 @@ try {
   assert.equal(checkoutCount, 1); assert.equal(completionCount, 1);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("zain-cart"))), []);
   assert.equal(await page.evaluate(() => localStorage.getItem("zain-order-pending")), null);
+  await page.getByRole("button",{name:"Préférences marketing",exact:true}).click();
+  await page.getByRole("button",{name:"Refuser",exact:true}).click();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("zain-meta-campaign")),null);
   // A lost completion response must not allow a new order after a reload.
   uncertainCompletion = true;
   await page.goto(origin + "/shop/cream");

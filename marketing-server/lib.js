@@ -10,7 +10,7 @@ export function dateRange(from,to){
 }
 export function purchaseEvent(order,issuedAt,now=Date.now()){
   const meta=metadata(order), gross=order.total?.gross;
-  if(!order.isPaid||["CANCELED","DRAFT"].includes(order.status)||order.chargeStatus==="NONE"||meta.zain_marketing_consent!=="yes")return null;
+  if(!order.isPaid||["CANCELED","DRAFT"].includes(order.status)||(order.chargeStatus!=null&&!["FULL","OVERCHARGED"].includes(order.chargeStatus))||meta.zain_marketing_consent!=="yes")return null;
   if(gross?.currency!=="TND"||!Number.isFinite(gross.amount)||gross.amount<0)return null;
   const timestamp=Math.floor(Date.parse(issuedAt)/1000);
   if(!Number.isFinite(timestamp)||timestamp>Math.floor(now/1000)+60||timestamp<Math.floor(now/1000)-7*86400)throw new Error("Event outside Meta's accepted time window.");
