@@ -157,7 +157,7 @@ export async function prepareCheckout(cart, form, request = graphql) {
   }
   const names = form.fullName.trim().split(/\s+/);
   const firstName = names.shift(), lastName = names.join(" ");
-  if (!firstName || !lastName || !form.email.trim() || !/^\d{4}$/.test(form.postalCode)) {
+  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || !/^\d{4}$/.test(form.postalCode) || !/^\+216\d{8}$/.test(form.phone) || !form.address.trim() || !form.governorate || !form.delegation) {
     throw new CommerceError("Renseignez votre nom complet, votre email et votre code postal.");
   }
   const address = {

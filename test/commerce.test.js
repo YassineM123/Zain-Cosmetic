@@ -69,3 +69,8 @@ test("completion requires a real order",async()=>{
  await assert.rejects(completeCheckout("checkout",async()=>({checkoutComplete:{order:null,errors:[],confirmationNeeded:false}})));
  await assert.rejects(completeCheckout("checkout",async()=>({checkoutComplete:{order:null,errors:[{message:"Payment required"}]}})),CommerceError);
 });
+
+test("checkout rejects fabricated or incomplete contact information",async()=>{
+ await assert.rejects(prepareCheckout(cart,{...form,email:"invalid"},()=>assert.fail("network called")),CommerceError);
+ await assert.rejects(prepareCheckout(cart,{...form,postalCode:""},()=>assert.fail("network called")),CommerceError);
+});

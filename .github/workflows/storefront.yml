@@ -18,3 +18,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Validate local Docker configuration
+        working-directory: saleor-backend
+        run: |
+          cp .env.example .env
+          cp common.env.example common.env
+          cp backend.env.example backend.env
+          docker compose config --quiet

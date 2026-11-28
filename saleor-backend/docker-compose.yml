@@ -2,7 +2,7 @@ services:
   api:
     image: ghcr.io/saleor/saleor:3.23
     ports:
-      - 8000:8000
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
     networks:
       - saleor-backend-tier
@@ -23,7 +23,7 @@ services:
   db:
     image: library/postgres:15-alpine
     ports:
-      - 5433:5432
+      - "127.0.0.1:5433:5432"
     restart: unless-stopped
     networks:
       - saleor-backend-tier
@@ -31,12 +31,12 @@ services:
       - saleor-db:/var/lib/postgresql/data
     environment:
       - POSTGRES_USER=saleor
-      - POSTGRES_PASSWORD=saleor
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in saleor-backend/.env}
 
   cache:
     image: valkey/valkey:8.1-alpine
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"
     restart: unless-stopped
     networks:
       - saleor-backend-tier
@@ -61,8 +61,8 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - 1025:1025
-      - 8025:8025
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
     restart: unless-stopped
     networks:
       - saleor-backend-tier

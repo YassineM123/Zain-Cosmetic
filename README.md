@@ -4,6 +4,19 @@ A full-stack e-commerce management system built on the **Saleor platform**. Feat
 
 **Tech Stack**: TypeScript • React • Vite • Node.js • GraphQL • Tailwind CSS
 
+## Storefront — Phase 1
+
+The root React/Vite storefront reads the published catalogue, prices and variant IDs from Saleor, in TND. The browser uses the public GraphQL API only; no admin or app credentials belong in a frontend environment file.
+
+1. Configure the local backend using [saleor-backend/README.md](saleor-backend/README.md).
+2. Copy the root `.env.example` to `.env.local` and set the public API endpoint and channel slug.
+3. Run `npm ci`, then `npm run dev` at the root (port 5173).
+4. Run `npm test` for the storefront tests and `npm run build` for production compilation. Dashboard tests remain separate in `saleor/`.
+
+The selected Saleor channel must be active, use TND, contain published products with priced variants and stock, and allow unpaid orders for cash on delivery. A delivery method covering Tunisia must be configured. The checkout presents the server-calculated amount before completion and never reports success without an order ID/number. Customer email and postal code are required; the old generated email and hardcoded postal code have been removed.
+
+Production deployment requires HTTPS, a public API URL (never localhost), approved origins, a secret store, backups, rate limits and SPA fallback routing. This branch is not a production deployment. Catalogue data and order creation must still be verified against a configured Saleor instance.
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.
@@ -65,7 +78,7 @@ Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce
 │   ├── .env.template             # Environment template
 │   └── vite.config.js            # Vite configuration
 │
-└── saleor-backend/               # (Not in this repo - separate project)
+└── saleor-backend/               # Local Saleor Docker configuration
 ```
 
 ## Installation & Setup
@@ -98,9 +111,8 @@ cp .env.template .env.local
 
 Edit `.env.local` with your Saleor instance details:
 ```env
-VITE_API_URL=https://your-saleor-instance.com/graphql/
-VITE_SALEOR_API_TOKEN=your-api-token
-VITE_APP_VERSION=0.0.1
+API_URL=http://localhost:8000/graphql/
+APP_MOUNT_URI=/
 ```
 
 4. **Start development server**
@@ -115,18 +127,16 @@ Server runs at `http://localhost:9000`
 ### Environment Variables
 
 **Key variables** (`.env.local`):
-- `VITE_API_URL` - Saleor GraphQL endpoint
-- `VITE_SALEOR_API_TOKEN` - Admin API token with required permissions
-- `VITE_APP_VERSION` - Application version
+- `API_URL` - Saleor GraphQL endpoint
+- `APP_MOUNT_URI` - Dashboard base path
 
 See `saleor/docs/configuration.md` for complete options.
 
 ### Connecting to Saleor
 
 1. Get your Saleor GraphQL endpoint
-2. Create an admin app token via Saleor dashboard
-3. Assign required permissions (manage products, orders, etc.)
-4. Add credentials to `.env.local`
+2. Sign in with a staff account using the built-in Saleor authentication flow.
+3. Assign only the necessary permissions in Saleor. Never put an admin or app token into a Vite/browser environment variable.
 
 ## Running the Application
 
@@ -283,8 +293,8 @@ pnpm install
 ```
 
 ### API connection errors
-- Verify `VITE_API_URL` is correct
-- Check API token permissions
+- Verify `API_URL` is correct
+- Check staff account permissions
 - Ensure CORS is configured on Saleor instance
 
 ### Performance issues

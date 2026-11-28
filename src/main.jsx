@@ -134,6 +134,7 @@ function App(){
  useEffect(()=>{
   const controller=new AbortController();
   setCatalog({loading:true,error:''});
+  setProducts([]);
   loadCatalog(undefined,controller.signal).then(items=>{
    if(!controller.signal.aborted){setProducts(items);setCatalog({loading:false,error:''});}
   }).catch(error=>{if(!controller.signal.aborted)setCatalog({loading:false,error:error.message});});
