@@ -72,7 +72,7 @@ describe("ManifestErrorMessage", () => {
     expect(screen.getByText("Invalid manifest URL")).toBeInTheDocument();
   });
 
-  it("renders backend error with specific documentation link", () => {
+  it("renders backend error without a link to external documentation", () => {
     // Arrange
     const error: FieldError = {
       type: AppErrorCode.INVALID_MANIFEST_FORMAT, // Uses ID "FuIgAe"
@@ -81,9 +81,9 @@ describe("ManifestErrorMessage", () => {
 
     renderWithError(error);
     // Assert
-    // Check the error message text with placeholder
     expect(screen.getByText(/The extension's manifest has an invalid format/)).toBeInTheDocument();
-    expect(screen.getByText(/{docsLink}/)).toBeInTheDocument();
+    expect(screen.queryByText(/{docsLink}/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText(/INVALID_MANIFEST_FORMAT/)).toBeInTheDocument();
   });
 

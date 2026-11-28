@@ -1,5 +1,4 @@
 import { ButtonWithDropdown } from "@dashboard/components/ButtonWithDropdown";
-import { RequestExtensionsButton } from "@dashboard/extensions/components/RequestExtensionsButton";
 import { buttonLabels } from "@dashboard/extensions/messages";
 import { ExtensionsUrls } from "@dashboard/extensions/urls";
 import { useHasManagedAppsPermission } from "@dashboard/hooks/useHasManagedAppsPermission";
@@ -31,8 +30,6 @@ export const ExploreExtensionsActions = () => {
 
   return (
     <Box display="flex" gap={4} alignItems="center">
-      <RequestExtensionsButton />
-
       {hasManagedAppsPermission && (
         <ButtonWithDropdown
           variant="primary"

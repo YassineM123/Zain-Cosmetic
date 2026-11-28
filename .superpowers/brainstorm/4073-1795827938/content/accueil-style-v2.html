@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zain Cosmetic, maquette accueil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Aref+Ruqaa&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blanc: #ffffff;
+    --sauge-clair: #daecd6;
+    --sauge: #b9d6b2;
+    --feuille: #1d2a20;
+    --pierre: #667066;
+    --trait: #e3e8e1;
+    --serif: "Playfair Display", Georgia, serif;
+    --sans: "Jost", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--feuille);
+    background: var(--blanc);
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--feuille); outline-offset: 3px; }
+
+  .note {
+    background: #fff8d9;
+    border-bottom: 1px solid #ecdf9d;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #4d4310;
+  }
+
+  .bandeau {
+    background: var(--feuille);
+    color: var(--blanc);
+    font-size: 14px;
+    font-weight: 400;
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 26px 0;
+  }
+  .marque { font-family: var(--serif); font-size: 26px; letter-spacing: 0.01em; }
+  .liens { display: flex; gap: 30px; font-size: 16px; font-weight: 400; flex-wrap: wrap; }
+  .liens a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .panier { font-weight: 400; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .pastille {
+    background: var(--sauge-clair);
+    border-radius: 999px;
+    min-width: 26px; height: 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 56px;
+    align-items: end;
+    padding: 48px 0 96px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin: 0 0 28px;
+    max-width: 12ch;
+  }
+  .hero p { max-width: 38ch; margin: 0 0 36px; color: var(--pierre); font-size: 19px; }
+  .bouton {
+    display: inline-block;
+    background: var(--feuille);
+    color: var(--blanc);
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 17px;
+    padding: 15px 34px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+  }
+  .bouton:hover { background: #2c3f30; }
+  .bouton.clair { background: transparent; color: var(--feuille); border: 1px solid var(--feuille); }
+
+  .arche-zone { position: relative; }
+  .zain-ar {
+    font-family: "Aref Ruqaa", serif;
+    font-size: clamp(150px, 19vw, 270px);
+    line-height: 1;
+    color: var(--sauge-clair);
+    position: absolute;
+    left: -60%;
+    bottom: -7%;
+    z-index: 0;
+    user-select: none;
+  }
+  .arche {
+    position: relative;
+    z-index: 1;
+    border-radius: 999px 999px 0 0;
+    background: var(--sauge);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .arche.grande { aspect-ratio: 3 / 4.1; }
+  .arche svg { width: 46%; height: auto; margin-bottom: 9%; }
+  .legende-photo {
+    position: absolute; top: 15%; left: 0; right: 0;
+    text-align: center; font-size: 14px; font-weight: 400; color: #4c6a48;
+  }
+
+  section { padding: 0 0 104px; }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.15;
+    margin: 0 0 40px;
+  }
+  .tete { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .tete a { font-weight: 400; text-decoration: underline; text-underline-offset: 6px; }
+
+  .familles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .famille .arche { aspect-ratio: 4 / 4.6; background: var(--sauge-clair); }
+  .famille h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 20px 0 4px; }
+  .famille p { margin: 0; color: var(--pierre); }
+
+  .produits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 28px; }
+  .produit .vignette {
+    aspect-ratio: 1 / 1.18;
+    background: #f1f6ef;
+    border-radius: 6px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .produit .vignette svg { width: 38%; margin-bottom: 10%; }
+  .produit h3 { font-family: var(--sans); font-weight: 400; font-size: 18px; margin: 16px 0 2px; }
+  .produit .prix { color: var(--pierre); margin: 0 0 12px; }
+  .produit .ajout {
+    font-family: var(--sans); font-size: 15px; font-weight: 400;
+    background: none; border: 0; padding: 0; cursor: pointer; color: var(--feuille);
+    text-decoration: underline; text-underline-offset: 5px;
+  }
+
+  .reperes {
+    background: var(--sauge-clair);
+    padding: 64px 0;
+    margin-bottom: 0;
+  }
+  .reperes .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .reperes h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0 0 6px; }
+  .reperes p { margin: 0; }
+
+  footer { padding: 64px 0 48px; }
+  footer .grille { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
+  footer .marque { font-size: 30px; margin-bottom: 10px; }
+  footer h4 { font-family: var(--sans); font-weight: 500; font-size: 16px; margin: 0 0 10px; }
+  footer p, footer li { margin: 0; color: var(--pierre); }
+  footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .bas { border-top: 1px solid var(--trait); margin-top: 48px; padding-top: 20px; font-size: 14px; color: var(--pierre); }
+
+  @media (max-width: 880px) {
+    .liens { display: none; }
+    .hero { grid-template-columns: 1fr; padding-bottom: 72px; }
+    .zain-ar { left: auto; right: 0; bottom: auto; top: -70px; font-size: 120px; }
+    .familles { grid-template-columns: 1fr; }
+    .produits { grid-template-columns: repeat(2, 1fr); }
+    .reperes .grille, footer .grille { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="note">
+  Maquette lil style bark. Asemi el produits, el as3ar w el tsawer homa amthila: el 7a9aniyin yjiw mel dashboard mte3ek.
+</div>
+
+<div class="bandeau">
+  <span>Paiement à la livraison</span>
+  <span>Commande par téléphone : 54 707 003</span>
+</div>
+
+<div class="wrap">
+  <header class="nav">
+    <a class="marque" href="#">Zain Cosmetic</a>
+    <nav class="liens" aria-label="Navigation principale">
+      <a href="#">Boutique</a>
+      <a href="#">Visage</a>
+      <a href="#">Cheveux</a>
+      <a href="#">Corps</a>
+      <a href="#">À propos</a>
+      <a href="#">Contact</a>
+    </nav>
+    <a class="panier" href="#">Panier <span class="pastille">2</span></a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Des soins naturels pour la peau, les cheveux et le corps.</h1>
+      <p>Une sélection de produits naturels, préparée à Nabeul et livrée chez vous.</p>
+      <a class="bouton" href="#">Voir la boutique</a>
+    </div>
+    <div class="arche-zone">
+      <div class="zain-ar" aria-hidden="true">زين</div>
+      <div class="arche grande">
+        <span class="legende-photo">Votre photo ici</span>
+        <svg viewBox="0 0 120 220" aria-hidden="true">
+          <rect x="46" y="0" width="28" height="26" rx="4" fill="#1d2a20"/>
+          <rect x="52" y="26" width="16" height="16" fill="#8fb388"/>
+          <rect x="18" y="42" width="84" height="178" rx="16" fill="#f4f9f2"/>
+          <rect x="34" y="104" width="52" height="62" rx="3" fill="#daecd6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Trois familles de soins</h2>
+    <div class="familles">
+      <a class="famille" href="#">
+        <div class="arche">
+          <svg viewBox="0 0 120 130" aria-hidden="true">
+            <rect x="20" y="0" width="80" height="30" rx="6" fill="#1d2a20"/>
+            <rect x="12" y="30" width="96" height="100" rx="14" fill="#ffffff"/>
+          </svg>
+        </div>
+        <h3>Visage</h3>
+        <p>Crèmes, sérums et masques</p>
+      </a>
+      <a class="famille" href="#">
+        <div class="arche">
+          <svg viewBox="0 0 120 220" aria-hidden="true">
+            <rect x="48" y="0" width="24" height="34" rx="3" fill="#1d2a20"/>
+            <rect x="26" y="34" width="68" height="186" rx="20" fill="#ffffff"/>
+          </svg>
+        </div>
+        <h3>Cheveux</h3>
+        <p>Huiles, shampoings et masques</p>
+      </a>
+      <a class="famille" href="#">
+        <div class="arche">
+          <svg viewBox="0 0 120 200" aria-hidden="true">
+            <rect x="40" y="0" width="40" height="22" rx="4" fill="#1d2a20"/>
+            <path d="M30 22h60l12 178H18z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <h3>Corps</h3>
+        <p>Gommages, laits et déodorants</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="tete">
+      <h2>Nouveautés</h2>
+      <a href="#">Tous les produits</a>
+    </div>
+    <div class="produits">
+      <article class="produit">
+        <div class="vignette"><svg viewBox="0 0 120 220" aria-hidden="true"><rect x="46" y="0" width="28" height="26" rx="4" fill="#1d2a20"/><rect x="18" y="26" width="84" height="194" rx="16" fill="#daecd6"/></svg></div>
+        <h3>Huile capillaire 100 ml</h3>
+        <p class="prix">28,000 DT</p>
+        <button class="ajout" type="button">Ajouter au panier</button>
+      </article>
+      <article class="produit">
+        <div class="vignette"><svg viewBox="0 0 120 130" aria-hidden="true"><rect x="20" y="0" width="80" height="30" rx="6" fill="#1d2a20"/><rect x="12" y="30" width="96" height="100" rx="14" fill="#daecd6"/></svg></div>
+        <h3>Crème visage 50 ml</h3>
+        <p class="prix">35,000 DT</p>
+        <button class="ajout" type="button">Ajouter au panier</button>
+      </article>
+      <article class="produit">
+        <div class="vignette"><svg viewBox="0 0 120 200" aria-hidden="true"><rect x="40" y="0" width="40" height="22" rx="4" fill="#1d2a20"/><path d="M30 22h60l12 178H18z" fill="#daecd6"/></svg></div>
+        <h3>Gommage corps 200 g</h3>
+        <p class="prix">22,000 DT</p>
+        <button class="ajout" type="button">Ajouter au panier</button>
+      </article>
+      <article class="produit">
+        <div class="vignette"><svg viewBox="0 0 120 220" aria-hidden="true"><rect x="48" y="0" width="24" height="34" rx="3" fill="#1d2a20"/><rect x="26" y="34" width="68" height="186" rx="20" fill="#daecd6"/></svg></div>
+        <h3>Déodorant naturel</h3>
+        <p class="prix">15,000 DT</p>
+        <button class="ajout" type="button">Ajouter au panier</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="reperes">
+  <div class="wrap grille">
+    <div>
+      <h3>Paiement à la livraison</h3>
+      <p>Vous payez quand vous recevez votre commande.</p>
+    </div>
+    <div>
+      <h3>Une question ?</h3>
+      <p>Appelez-nous au 54 707 003.</p>
+    </div>
+    <div>
+      <h3>Nous trouver</h3>
+      <p>Dar Chaabane, Nabeul.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="grille">
+      <div>
+        <div class="marque">Zain Cosmetic</div>
+        <p>Produits naturels pour la peau, les cheveux et le corps.</p>
+      </div>
+      <div>
+        <h4>Boutique</h4>
+        <ul><li>Visage</li><li>Cheveux</li><li>Corps</li><li>Tous les produits</li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li>54 707 003</li><li>Dar Chaabane, Nabeul</li><li>Instagram</li><li>Facebook</li></ul>
+      </div>
+    </div>
+    <div class="bas">Zain Cosmetic, Nabeul</div>
+  </div>
+</footer>
+
+</body>
+</html>

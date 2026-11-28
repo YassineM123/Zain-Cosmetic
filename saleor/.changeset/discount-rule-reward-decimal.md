@@ -1,5 +1,5 @@
 ---
-"saleor-dashboard": patch
+"zain-cosmetic-dashboard": patch
 ---
 
 Discount rule reward values now keep their decimal part.

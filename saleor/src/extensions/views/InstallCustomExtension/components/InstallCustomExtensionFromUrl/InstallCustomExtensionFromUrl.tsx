@@ -83,10 +83,7 @@ export const InstallCustomExtensionFromUrl = ({
 
   return (
     <>
-      <InstallTopNav
-        title={intl.formatMessage(headerTitles.addCustomExtensionManifestUrl)}
-        showDocsLink={false}
-      />
+      <InstallTopNav title={intl.formatMessage(headerTitles.addCustomExtensionManifestUrl)} />
       <Box marginX={6} marginTop={10} display="flex" flexDirection="column" gap={10}>
         <InstallSectionData
           isFetchingManifest={isFetchingManifest}

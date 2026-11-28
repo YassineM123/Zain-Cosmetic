@@ -1,13 +1,9 @@
 import { MicrocopyLink } from "@dashboard/components/MicrocopyLink";
-import {
-  appManifestErrorMessages,
-  messages as extensionMessages,
-} from "@dashboard/extensions/messages";
+import { appManifestErrorMessages } from "@dashboard/extensions/messages";
 import { getAppErrorMessageDescriptor } from "@dashboard/extensions/utils";
 import { type AppErrorCode } from "@dashboard/graphql";
 import { ErrorCircle } from "@dashboard/icons/ErrorCircle";
 import { commonMessages } from "@dashboard/intl";
-import { getSpecificManifestErrorDocLink } from "@dashboard/links";
 import commonErrorMessages from "@dashboard/utils/errors/common";
 import { Box, type BoxProps, Text } from "@saleor/macaw-ui-next";
 import type * as React from "react";
@@ -34,31 +30,9 @@ const getFieldErrorMessage = (error: FieldError, intl: IntlShape): string | Reac
 
   if (backendErrorCode) {
     const messageDescriptor = getAppErrorMessageDescriptor(backendErrorCode);
-    const learnMoreLink = getSpecificManifestErrorDocLink(backendErrorCode);
 
-    if (learnMoreLink) {
-      const learnMoreLinkComponent = (
-        <Text
-          as="a"
-          href={learnMoreLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          color="default2"
-          textDecoration="underline"
-          size={2}
-          display="inline-block"
-        >
-          <FormattedMessage {...extensionMessages.learnMoreError} />
-        </Text>
-      );
-
-      return intl.formatMessage(messageDescriptor, {
-        errorCode: backendErrorCode,
-        docsLink: learnMoreLinkComponent,
-      });
-    }
-
-    return intl.formatMessage(messageDescriptor, { errorCode: backendErrorCode });
+    // Some messages end with a {docsLink} placeholder; it stays empty (no links outside the dashboard).
+    return intl.formatMessage(messageDescriptor, { errorCode: backendErrorCode, docsLink: "" });
   }
 
   return error.message || intl.formatMessage(commonErrorMessages.unknownError);

@@ -382,7 +382,7 @@ describe("AllRipplesModal", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/extensions/app/pulse-app-id");
   });
 
-  it("links to the App Store explore URL on open-source instances", async () => {
+  it("does not link to the external App Store on open-source instances", () => {
     // Arrange
     usePulsePromotionLink.mockReturnValue({
       kind: "external",
@@ -391,17 +391,10 @@ describe("AllRipplesModal", () => {
       loading: false,
     });
 
-    const user = userEvent.setup();
-
+    // Act
     render(<AllRipplesModal open onChange={mockOnChange} />, { wrapper: Wrapper });
 
-    // Act
-    const exploreLink = screen.getByRole("link", { name: "Explore Pulse" });
-
-    await user.click(exploreLink);
-
     // Assert
-    expect(exploreLink).toHaveAttribute("href", "https://apps.saleor.io/apps/pulse");
-    expect(mockOnChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole("link", { name: "Explore Pulse" })).not.toBeInTheDocument();
   });
 });

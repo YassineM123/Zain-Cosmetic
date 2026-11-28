@@ -1,6 +1,4 @@
-import Link from "@dashboard/components/Link";
 import { commonMessages } from "@dashboard/intl";
-import { DOCS_ULRS } from "@dashboard/links";
 import { Box, Button, Input, Paragraph, Text } from "@saleor/macaw-ui-next";
 import { CircleAlertIcon, TriangleAlertIcon } from "lucide-react";
 import { type ChangeEvent } from "react";
@@ -124,20 +122,7 @@ const DelayZeroWarning = () => (
       <TriangleAlertIcon size={16} />
     </Box>
     <Text size={2}>
-      <FormattedMessage
-        {...messages.automaticCompletionZeroDelayWarning}
-        values={{
-          link: (
-            <Link
-              href={DOCS_ULRS.TRANSACTIONS_AUTOMATIC_CHECKOUT_COMPLETION}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FormattedMessage defaultMessage="Learn more" id="TdTXXf" />
-            </Link>
-          ),
-        }}
-      />
+      <FormattedMessage {...messages.automaticCompletionZeroDelayWarning} />
     </Text>
   </Box>
 );
@@ -238,21 +223,7 @@ export const AutomaticallyCompleteCheckoutsFields = ({
           <FormattedMessage defaultMessage="Cut-off date" id="0Kz+nM" />
         </Paragraph>
         <Text size={2} color="default2">
-          <FormattedMessage
-            {...messages.automaticCompletionCutOffDateDescription}
-            values={{
-              link: (
-                <Link
-                  href={DOCS_ULRS.TRANSACTIONS_AUTOMATIC_CHECKOUT_COMPLETION}
-                  target="_blank"
-                  style={{ fontSize: "inherit" }}
-                  rel="noopener noreferrer"
-                >
-                  <FormattedMessage defaultMessage="Learn more" id="TdTXXf" />
-                </Link>
-              ),
-            }}
-          />
+          <FormattedMessage {...messages.automaticCompletionCutOffDateDescription} />
         </Text>
         {!savedIsEnabled ? (
           <Box paddingTop={3}>

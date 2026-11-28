@@ -71,9 +71,9 @@ export const messages = defineMessages({
     description: "card header and checkbox label",
   },
   sectionStorefrontTrafficDescription: {
-    id: "vqSGtP",
+    id: "cXn/aY",
     defaultMessage:
-      "When enabled, anonymous clients and signed-in customers can call the GraphQL API directly. When disabled, only apps and staff users can — every other request is rejected with HTTP 401. <a>Learn more</a>.",
+      "When enabled, anonymous clients and signed-in customers can call the GraphQL API directly. When disabled, only apps and staff users can — every other request is rejected with HTTP 401.",
     description: "section description",
   },
   sectionStorefrontTrafficWarningIntro: {
@@ -162,9 +162,9 @@ export const messages = defineMessages({
     description: "section title",
   },
   sectionStockAvailabilityDescription: {
-    id: "qeAmFa",
+    id: "6LdQvx",
     defaultMessage:
-      "When enabled, stock availability is filtered by shipping zones and the destination address (legacy behavior). When disabled, it is determined only by the direct warehouse-channel link. <a>Learn more</a>.",
+      "When enabled, stock availability is filtered by shipping zones and the destination address (legacy behavior). When disabled, it is determined only by the direct warehouse-channel link.",
     description: "section description",
   },
   sectionStockAvailabilityHeader: {

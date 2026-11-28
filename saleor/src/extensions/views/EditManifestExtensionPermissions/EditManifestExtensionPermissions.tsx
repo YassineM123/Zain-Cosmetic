@@ -1,4 +1,3 @@
-import Link from "@dashboard/components/Link";
 import { getPermissionsDiff } from "@dashboard/extensions/getPermissionsDiff";
 import { useGetAvailableAppPermissions } from "@dashboard/extensions/views/EditManifestExtension/hooks/useGetAvailableAppPermissions";
 import {
@@ -6,7 +5,6 @@ import {
   useAppQuery,
   useAppUpdatePermissionsMutation,
 } from "@dashboard/graphql";
-import { APP_PERMISSIONS_DOCS_URL } from "@dashboard/links";
 import { Box, type BoxProps, Button, Text, type TextProps } from "@saleor/macaw-ui-next";
 import { useEffect, useMemo } from "react";
 import { useIntl } from "react-intl";
@@ -162,11 +160,6 @@ export const EditManifestExtensionPermissions = ({ id: appId }: { id: string }) 
           </SmallHeading>
           <SmallText>
             {formatMessage(appPermissionsRequestViewMessages.approveScenarioHelperBody)}
-          </SmallText>
-          <SmallText as="p">
-            <Link target="__blank" href={APP_PERMISSIONS_DOCS_URL}>
-              {formatMessage(appPermissionsRequestViewMessages.permissionsDocsLink)}
-            </Link>
           </SmallText>
           <SmallHeading marginBottom={2} marginTop={4}>
             {formatMessage(appPermissionsRequestViewMessages.denyScenarioHelperHeader)}

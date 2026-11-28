@@ -1,5 +1,4 @@
 import { messages } from "@dashboard/extensions/messages";
-import { PLUGINS_DOCS_URL } from "@dashboard/links";
 import { Box, type BoxProps, Text } from "@saleor/macaw-ui-next";
 import { FormattedMessage } from "react-intl";
 
@@ -10,24 +9,7 @@ export const PluginWarning = ({ color }: { color: BoxProps["color"] }) => {
         <FormattedMessage {...messages.pluginInfoImportant} />:{" "}
       </Text>
       <Text size={1} color={color}>
-        <FormattedMessage
-          {...messages.pluginInfo}
-          values={{
-            learnMore: (
-              <Box
-                as="a"
-                href={PLUGINS_DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                borderBottomStyle="solid"
-                borderWidth={1}
-                __paddingBottom="1px"
-              >
-                <FormattedMessage {...messages.learnMore} />
-              </Box>
-            ),
-          }}
-        />
+        <FormattedMessage {...messages.pluginInfo} values={{ learnMore: "" }} />
       </Text>
     </Box>
   );

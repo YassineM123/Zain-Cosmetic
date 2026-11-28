@@ -7,9 +7,7 @@ import { Callout, calloutTitleMessages } from "@dashboard/components/Callout";
 import { HookFormInput } from "@dashboard/components/HookFormInput";
 import { DetailPageLayout } from "@dashboard/components/Layouts";
 import { Savebar } from "@dashboard/components/Savebar";
-import { ExternalLinkUnstyled } from "@dashboard/extensions/components/ExternalLinkUnstyled/ExternalLinkUnstyled";
 import { ExtensionsUrls } from "@dashboard/extensions/urls";
-import { CUSTOM_EXTENSIONS_DOCS_URL } from "@dashboard/links";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Checkbox, Text } from "@saleor/macaw-ui-next";
 import { useEffect } from "react";
@@ -93,18 +91,6 @@ export function AddCustomExtension({ setToken }: { setToken: (token: string) => 
         hrefTitle={intl.formatMessage(topNavDestinationMessages.extensions)}
         __height="auto"
         title={intl.formatMessage(headerTitles.addCustomExtension)}
-        subtitle={
-          <FormattedMessage
-            {...messages.learnMoreCustomExtensions}
-            values={{
-              customExtensionDocsLink: (
-                <ExternalLinkUnstyled href={CUSTOM_EXTENSIONS_DOCS_URL} target="_blank">
-                  <FormattedMessage {...messages.learnMoreCustomExtensionsLinkText} />
-                </ExternalLinkUnstyled>
-              ),
-            }}
-          />
-        }
       ></TopNav>
 
       <DetailPageLayout.Content hideScrollbar={false}>

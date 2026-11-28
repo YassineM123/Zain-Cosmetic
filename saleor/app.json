@@ -1,8 +1,7 @@
 {
-  "name": "saleor-dashboard",
+  "name": "zain-cosmetic-dashboard",
   "stack": "heroku-20",
   "description": "A GraphQL-powered, single-page dashboard application for Saleor",
-  "repository": "https://github.com/mirumee/saleor-dashboard",
   "website": "http://getsaleor.com/",
   "logo": "https://mirumee.com/img/opensource_saleor.jpg",
   "keywords": ["saleor", "e-commerce", "dashboard"],

@@ -81,7 +81,8 @@ export default defineConfig(({ command, mode }) => {
       bundler: "vite",
     }),
     createHtmlPlugin({
-      entry: path.resolve(__dirname, "src", "index.tsx"),
+      // Relative to `root`: an absolute Windows path (C:/...) is blocked by the browser
+      entry: "/index.tsx",
       template: "index.html",
       inject: {
         data: {

@@ -1,4 +1,3 @@
-import githubLogo from "@assets/images/github-logo.svg";
 import { Link } from "@dashboard/components/Link";
 import { DashboardModal } from "@dashboard/components/Modal";
 import { useAnalytics } from "@dashboard/components/ProductAnalytics/useAnalytics";
@@ -15,7 +14,6 @@ import { isExternalURL } from "@dashboard/utils/urls";
 import { Box, Button, Text, useTheme, vars } from "@saleor/macaw-ui-next";
 import { ChevronRightIcon } from "lucide-react";
 import { cloneElement, isValidElement, type ReactNode, useEffect, useMemo, useState } from "react";
-import SVG from "react-inlinesvg";
 import { defineMessages, useIntl } from "react-intl";
 
 import styles from "./AllRipplesModal.module.css";
@@ -203,14 +201,14 @@ const RippleAction = ({
   const label = intl.formatMessage(action.label);
 
   if (action.href) {
-    const external = isExternalURL(action.href);
+    // Actions pointing outside the dashboard (docs, blog, App Store) are not offered.
+    if (isExternalURL(action.href)) {
+      return null;
+    }
 
     const handleClick = (): void => {
       onActionClick();
-
-      if (!external) {
-        navigate(action.href);
-      }
+      navigate(action.href);
     };
 
     // Internal hrefs must go through Dashboard Link (basename / SPA). Opening
@@ -220,7 +218,6 @@ const RippleAction = ({
         href={action.href}
         inline={false}
         className={styles.actionLink}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleClick}
@@ -450,55 +447,15 @@ export const AllRipplesModal = ({ open, onChange }: AllRipplesModalProps) => {
           </Box>
 
           <Box className={styles.footerMetaRow}>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Text fontSize={1} color="default2">
-                {intl.formatMessage(
-                  {
-                    defaultMessage: "Last updated: {date}",
-                    id: "ZdCdo5",
-                  },
-                  { date: lastUpdatedDate },
-                )}
-                ,{" "}
-              </Text>
-              <Box
-                as="a"
-                href="https://github.com/saleor/saleor-dashboard/releases"
-                target="_blank"
-                rel="noopener noreferrer"
-                display="flex"
-                alignItems="center"
-                gap={1}
-                __opacity={{ default: "0.7", hover: "1" }}
-                __color={vars.colors.text.default2}
-                textDecoration={{ default: "none", hover: "underline" }}
-                fontSize={1}
-              >
-                <SVG src={githubLogo} width={12} height={12} />
-                {intl.formatMessage({
-                  defaultMessage: "Releases",
-                  id: "JEw8ys",
-                })}
-              </Box>
-            </Box>
-            <Box
-              as="a"
-              href="https://github.com/saleor/saleor-dashboard/issues/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              display="flex"
-              alignItems="center"
-              gap={1}
-              fontSize={1}
-              __color={vars.colors.text.accent1}
-              textDecoration={{ default: "none", hover: "underline" }}
-            >
-              {intl.formatMessage({
-                defaultMessage: "Suggest a change",
-                id: "FN+iLO",
-              })}
-              <ChevronRightIcon size={12} />
-            </Box>
+            <Text fontSize={1} color="default2">
+              {intl.formatMessage(
+                {
+                  defaultMessage: "Last updated: {date}",
+                  id: "ZdCdo5",
+                },
+                { date: lastUpdatedDate },
+              )}
+            </Text>
           </Box>
         </DashboardModal.Actions>
       </DashboardModal.Content>

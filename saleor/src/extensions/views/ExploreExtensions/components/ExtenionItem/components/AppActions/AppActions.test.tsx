@@ -33,35 +33,21 @@ describe("Extensions / ExtensionItem / AppActions", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", "/extensions/app/test-id?");
   });
 
-  it("should render install button and link to repository when app is not installed", () => {
+  it("should render only the install button when app is not installed", () => {
     // Arrange & Act
-    render(
-      <AppActions
-        isInstalled={false}
-        manifestUrl="test-manifest"
-        repositoryUrl="test-repository"
-      />,
-    );
+    render(<AppActions isInstalled={false} manifestUrl="test-manifest" />);
 
     // Assert
     expect(screen.getByText("Install")).toBeVisible();
-    expect(screen.getByText("View on GitHub")).toBeVisible();
-    expect(screen.getByRole("link", { name: "View on GitHub" })).toHaveAttribute(
-      "href",
-      "test-repository",
-    );
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("should render repository link when app is not installed and manifestUrl is not provided", () => {
+  it("should render nothing when app is not installed and manifestUrl is not provided", () => {
     // Arrange & Act
-    render(<AppActions isInstalled={false} repositoryUrl="test-repository" />);
+    render(<AppActions isInstalled={false} />);
 
     // Assert
     expect(screen.queryByText("Install")).toBeNull();
-    expect(screen.getByText("View on GitHub")).toBeVisible();
-    expect(screen.getByRole("link", { name: "View on GitHub" })).toHaveAttribute(
-      "href",
-      "test-repository",
-    );
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

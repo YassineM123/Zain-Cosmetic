@@ -5,8 +5,6 @@ import { useOnboarding } from "@dashboard/welcomePage/WelcomePageOnboarding/onbo
 import { type FetcherOpts, type FetcherParams } from "@graphiql/toolkit";
 import { useIntl } from "react-intl";
 
-import { ContextualLine } from "../AppLayout/ContextualLinks/ContextualLine";
-import { useContextualLink } from "../AppLayout/ContextualLinks/useContextualLink";
 import PlainGraphiQL from "../GraphiQLPlain";
 import { useDevModeContext } from "./hooks";
 import { messages } from "./messages";
@@ -14,7 +12,6 @@ import { getFetcher } from "./utils";
 
 export const DevModePanel = () => {
   const intl = useIntl();
-  const subtitle = useContextualLink("dev_panel");
   const { rootStyle } = useDashboardTheme();
   const { markOnboardingStepAsCompleted } = useOnboarding();
   const { isDevModeVisible, variables, devModeContent, setDevModeVisibility } = useDevModeContext();
@@ -50,11 +47,7 @@ export const DevModePanel = () => {
         disableEscapeKeyDown
       >
         <style dangerouslySetInnerHTML={overwriteCodeMirrorCSSVariables}></style>
-        <DashboardModal.Header>
-          {intl.formatMessage(messages.title)}
-
-          <ContextualLine>{subtitle}</ContextualLine>
-        </DashboardModal.Header>
+        <DashboardModal.Header>{intl.formatMessage(messages.title)}</DashboardModal.Header>
 
         <PlainGraphiQL query={devModeContent} variables={variables} fetcher={fetcher} />
       </DashboardModal.Content>

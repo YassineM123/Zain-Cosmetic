@@ -1,6 +1,7 @@
 import { RippleAnimation } from "@dashboard/ripples/components/RippleAnimation";
 import { useRippleStorage } from "@dashboard/ripples/hooks/useRipplesStorage";
 import type { Ripple as RippleModel } from "@dashboard/ripples/types";
+import { isExternalURL } from "@dashboard/utils/urls";
 import { Box, Button, Text, Tooltip } from "@saleor/macaw-ui-next";
 import { useIntl } from "react-intl";
 
@@ -32,6 +33,11 @@ export const Ripple = (props: { model: RippleModel }) => {
           <Box marginBottom={4}>{isPlainString ? <Text>{content}</Text> : content}</Box>
           <Box display="flex" justifyContent="flex-end" gap={2}>
             {props.model.actions?.map((rippleAction, index) => {
+              // Actions pointing outside the dashboard (docs, blog) are not offered.
+              if (rippleAction.href && isExternalURL(rippleAction.href)) {
+                return null;
+              }
+
               if (rippleAction.href) {
                 return (
                   <Button

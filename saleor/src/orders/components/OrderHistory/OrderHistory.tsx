@@ -17,9 +17,8 @@ import {
   type OrderNoteUpdateMutation,
 } from "@dashboard/graphql";
 import { type SubmitPromise } from "@dashboard/hooks/useForm";
-import { ORDER_EVENTS_DOCS_URL } from "@dashboard/links";
 import { orderUrl } from "@dashboard/orders/urls";
-import { Box, Text, vars } from "@saleor/macaw-ui-next";
+import { Box, Text } from "@saleor/macaw-ui-next";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { ExtendedTimelineEvent } from "./ExtendedTimelineEvent";
@@ -57,26 +56,7 @@ const OrderHistory = ({
           <FormattedMessage id="XBfvKN" defaultMessage="Order History" />
         </DashboardCard.Title>
         <DashboardCard.Subtitle fontSize={3} color="default2">
-          <FormattedMessage
-            id="6oxTyq"
-            defaultMessage="All events related to this order. For more information regarding order events visit our docs {link}."
-            values={{
-              link: (
-                <Box
-                  as="a"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  textDecoration="underline"
-                  style={{
-                    textUnderlineOffset: vars.spacing[1],
-                  }}
-                  href={ORDER_EVENTS_DOCS_URL}
-                >
-                  <FormattedMessage defaultMessage="here" id="hniz8Z" />
-                </Box>
-              ),
-            }}
-          />
+          <FormattedMessage id="wTu3RH" defaultMessage="All events related to this order." />
         </DashboardCard.Subtitle>
       </DashboardCard.Header>
 

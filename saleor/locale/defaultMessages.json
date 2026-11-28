@@ -1511,10 +1511,6 @@
   "3yf2ND": {
     "string": "Operator"
   },
-  "3zQ8xn": {
-    "context": "accessible label for Pulse promo video",
-    "string": "Preview of Saleor Pulse analytics"
-  },
   "3zdm8A": {
     "context": "Dialog title",
     "string": "Transaction {actionType}"
@@ -2123,6 +2119,10 @@
     "context": "bulk publish visible in listings toggle",
     "string": "Visible in listings"
   },
+  "6LdQvx": {
+    "context": "section description",
+    "string": "When enabled, stock availability is filtered by shipping zones and the destination address (legacy behavior). When disabled, it is determined only by the direct warehouse-channel link."
+  },
   "6LqbaB": {
     "string": "Collection created"
   },
@@ -2264,9 +2264,6 @@
   },
   "6orx1c": {
     "string": "Billing address"
-  },
-  "6oxTyq": {
-    "string": "All events related to this order. For more information regarding order events visit our docs {link}."
   },
   "6pPMp9": {
     "string": "Subtotal price"
@@ -2463,10 +2460,6 @@
   "7U/NPm": {
     "context": "tax class rates list label when no country is selected",
     "string": "Add country to access tax classes"
-  },
-  "7UOtno": {
-    "context": "eyebrow label for Pulse homepage promotion",
-    "string": "Saleor Pulse"
   },
   "7WEeNq": {
     "context": "select label",
@@ -2817,10 +2810,6 @@
   "8vjjrE": {
     "context": "button, removes a model type from the sidebar",
     "string": "Unpin from nav"
-  },
-  "8wYH6R": {
-    "context": "homepage empty state headline promoting Pulse",
-    "string": "See how your store is doing"
   },
   "8xsKUv": {
     "context": "service accounts section name",
@@ -4496,9 +4485,6 @@
     "context": "customer type chip, opens the customer type settings page",
     "string": "View {customerTypeName} type"
   },
-  "FN+iLO": {
-    "string": "Suggest a change"
-  },
   "FNT4b+": {
     "context": "tabel column header",
     "string": "Product"
@@ -4579,10 +4565,6 @@
   "FbWSQs": {
     "context": "setup task description when shipping actions unavailable",
     "string": "You need shipping permissions to create or assign zones for this channel."
-  },
-  "Fbkcn2": {
-    "context": "CTA to install Saleor Pulse from homepage empty state",
-    "string": "Install Pulse"
   },
   "Fbr4Vp": {
     "context": "dialog header",
@@ -5653,9 +5635,6 @@
   "JEIN47": {
     "context": "label",
     "string": "Automatic Amount"
-  },
-  "JEw8ys": {
-    "string": "Releases"
   },
   "JFbw16": {
     "context": "setup task complete",
@@ -9755,10 +9734,6 @@
     "context": "voucher redemptions schedule status when active without end date",
     "string": "Redeemable now."
   },
-  "YTvn5m": {
-    "context": "automatic completion zero delay warning message",
-    "string": "Setting delay to 0 will complete checkouts immediately after payment. This may break your storefront if it expects the Checkout object to remain available. ({link})"
-  },
   "YUaalK": {
     "context": "Cancel in progress transaction amount, data display header",
     "string": "Pending cancel"
@@ -10003,10 +9978,6 @@
   "ZJib9I": {
     "context": "empty state when variants grid search returns no results",
     "string": "No variants match \"{query}\""
-  },
-  "ZKBRtP": {
-    "context": "secondary docs link below Pulse homepage empty state",
-    "string": "Create your own app homepage?"
   },
   "ZLcjD2": {
     "string": "Password reset failed"
@@ -10912,6 +10883,10 @@
   "cXAlMR": {
     "string": "Scheduled"
   },
+  "cXn/aY": {
+    "context": "section description",
+    "string": "When enabled, anonymous clients and signed-in customers can call the GraphQL API directly. When disabled, only apps and staff users can — every other request is rejected with HTTP 401."
+  },
   "cY42ht": {
     "string": "Password cannot be entirely numeric"
   },
@@ -11576,10 +11551,6 @@
     "context": "date attribute type",
     "string": "Date"
   },
-  "fUE1ip": {
-    "context": "homepage empty state supporting copy for Pulse",
-    "string": "Install Pulse to unlock real-time analytics on this page."
-  },
   "fV6yX5": {
     "context": "table head",
     "string": "Category Name"
@@ -12166,9 +12137,6 @@
     "context": "docs link label",
     "string": "Learn more..."
   },
-  "hniz8Z": {
-    "string": "here"
-  },
   "ho75Lr": {
     "context": "status label deactivated",
     "string": "Deactivated"
@@ -12744,10 +12712,6 @@
   },
   "joN8sy": {
     "string": "Extension doesn't have any permissions granted."
-  },
-  "jp2Jjs": {
-    "context": "automatic completion cut-off date description",
-    "string": "Only checkouts created on or after this date will be automatically completed. If not set, current time will be used. {link}"
   },
   "jpY7Ne": {
     "context": "settings search alias",
@@ -14569,6 +14533,10 @@
     "context": "key-value field input",
     "string": "Key"
   },
+  "q2qcXv": {
+    "context": "automatic completion zero delay warning message",
+    "string": "Setting delay to 0 will complete checkouts immediately after payment. This may break your storefront if it expects the Checkout object to remain available."
+  },
   "q3IT3J": {
     "context": "extensions list has been removed",
     "string": "Extension removed"
@@ -14794,10 +14762,6 @@
   "qddy2Z": {
     "context": "order history message",
     "string": "Invoice was sent to customer by {sentBy}"
-  },
-  "qeAmFa": {
-    "context": "section description",
-    "string": "When enabled, stock availability is filtered by shipping zones and the destination address (legacy behavior). When disabled, it is determined only by the direct warehouse-channel link. <a>Learn more</a>."
   },
   "qf8OtW": {
     "string": "Continue with Saleor Cloud"
@@ -16289,6 +16253,10 @@
     "context": "unfulfilled fulfillment, section header",
     "string": "Unfulfilled order lines"
   },
+  "vckexG": {
+    "context": "automatic completion cut-off date description",
+    "string": "Only checkouts created on or after this date will be automatically completed. If not set, current time will be used."
+  },
   "vcwrgW": {
     "string": "No translatable entities found"
   },
@@ -16354,10 +16322,6 @@
   },
   "vprU7C": {
     "string": "Select visible order channels"
-  },
-  "vqSGtP": {
-    "context": "section description",
-    "string": "When enabled, anonymous clients and signed-in customers can call the GraphQL API directly. When disabled, only apps and staff users can — every other request is rejected with HTTP 401. <a>Learn more</a>."
   },
   "vqu+23": {
     "context": "success notifier message",
@@ -16547,6 +16511,9 @@
   },
   "wTHjt3": {
     "string": "Search Orders..."
+  },
+  "wTu3RH": {
+    "string": "All events related to this order."
   },
   "wUMBnP": {
     "context": "warning callout title when disabling staff emails",
@@ -16984,10 +16951,6 @@
   "y8hdd1": {
     "context": "cancel fulfillment action in shipment row menu",
     "string": "Cancel fulfillment"
-  },
-  "y9464e": {
-    "context": "CTA to learn about Saleor Pulse for open-source users",
-    "string": "Explore Pulse"
   },
   "yAFaVK": {
     "context": "Webhook details synchronous events",

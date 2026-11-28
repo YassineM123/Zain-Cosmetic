@@ -1,4 +1,3 @@
-import { CONST_TYPEFORM_URL } from "@dashboard/extensions/components/RequestExtensionsButton";
 import { ExtensionsUrls } from "@dashboard/extensions/urls";
 import { useFlag } from "@dashboard/featureFlags";
 import { useHasManagedAppsPermission } from "@dashboard/hooks/useHasManagedAppsPermission";
@@ -18,14 +17,6 @@ jest.mock("@dashboard/hooks/useHasManagedAppsPermission", () => ({
 
 jest.mock("@dashboard/hooks/useNavigator", () => jest.fn());
 
-jest.mock("@dashboard/extensions/components/RequestExtensionsButton", () => ({
-  RequestExtensionsButton: () => (
-    <a href={CONST_TYPEFORM_URL} target="_blank" rel="noopener noreferrer">
-      Request integration
-    </a>
-  ),
-  CONST_TYPEFORM_URL: "https://example.com/typeform",
-}));
 jest.mock("@dashboard/extensions/messages", () => ({
   buttonLabels: {
     addExtension: {
@@ -52,19 +43,15 @@ describe("ExploreExtensionsActions", () => {
     (useFlag as jest.Mock).mockReturnValue({ enabled: true });
   });
 
-  it("always renders request extensions button", () => {
+  it("renders no link leaving the dashboard", () => {
     // Arrange
-    (useHasManagedAppsPermission as jest.Mock).mockReturnValue({ hasManagedAppsPermission: false });
+    (useHasManagedAppsPermission as jest.Mock).mockReturnValue({ hasManagedAppsPermission: true });
 
     // Act
     render(<ExploreExtensionsActions />);
 
     // Assert
-    const link = screen.getByRole("link", { name: "Request integration" });
-
-    expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute("href", CONST_TYPEFORM_URL);
-    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("renders add extension dropdown when user has permission and extensions dev is enabled", () => {

@@ -12,6 +12,7 @@ dist/
 .claude/
 saleor/.claude/
 saleor-backend/*.env
+saleor-backend/backups/
 
 # Logs
 *.log

@@ -1,5 +1,3 @@
-import { ExternalLinkNext } from "@dashboard/components/ExternalLink";
-import { MANUAL_REFUND_DOCS_URL } from "@dashboard/links";
 import { Box, Text, useTheme } from "@saleor/macaw-ui-next";
 import { FormattedMessage } from "react-intl";
 
@@ -17,16 +15,6 @@ export const OrderManualTransactionRefundWarning = () => {
     <Box backgroundColor="warning1" padding={3} borderRadius={3}>
       <Text size={2} color={textColor}>
         <FormattedMessage {...messages.sidebardDescription} />
-        <br />
-        <ExternalLinkNext
-          size={2}
-          textDecoration="underline"
-          color={textColor}
-          href={MANUAL_REFUND_DOCS_URL}
-          target="__blank"
-        >
-          <FormattedMessage {...messages.seeDocs} />
-        </ExternalLinkNext>
       </Text>
     </Box>
   );

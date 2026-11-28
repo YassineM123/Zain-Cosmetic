@@ -36,7 +36,6 @@ export const useExtension = (extension: ExtensionData) => {
       <AppActions
         isInstalled={extension.installed || false}
         manifestUrl={extension.manifestUrl}
-        repositoryUrl={extension.repositoryUrl}
         id={extension.appId}
         disabled={extension.disabled}
       />

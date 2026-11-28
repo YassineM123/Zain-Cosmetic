@@ -627,16 +627,8 @@ function GraphiQLInterface(props: GraphiQLInterfaceProps) {
               </tbody>
             </table>
             <p>
-              The editors use{" "}
-              <a
-                href="https://codemirror.net/5/doc/manual.html#keymaps"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                CodeMirror Key Maps
-              </a>{" "}
-              that add more short keys. This instance of Graph<em>i</em>QL uses{" "}
-              <code>{props.keyMap || "sublime"}</code>.
+              The editors use CodeMirror Key Maps that add more short keys. This instance of Graph
+              <em>i</em>QL uses <code>{props.keyMap || "sublime"}</code>.
             </p>
           </div>
         </div>

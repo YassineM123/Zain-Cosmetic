@@ -1,18 +1,13 @@
-import { PulseVideoAnnouncement } from "@dashboard/home/components/PulseVideoAnnouncement/PulseVideoAnnouncement";
-import { rippleSaleorPulse } from "@dashboard/home/ripples/saleorPulse";
-
 import { type CornerRippleEntry } from "./selectActiveCornerRipple";
 
 /**
  * Corner video announcements fixed to the viewport bottom-left.
  * Only one is shown at a time — see CornerRipplesHost / selectActiveCornerRipple.
+ *
+ * Empty on purpose: the only upstream entry promoted Saleor Pulse with a video
+ * and links hosted outside this dashboard.
  */
-export const allCornerRipples: CornerRippleEntry[] = [
-  {
-    model: rippleSaleorPulse,
-    Component: PulseVideoAnnouncement,
-  },
-];
+export const allCornerRipples: CornerRippleEntry[] = [];
 
 if (process.env.NODE_ENV !== "production") {
   (function assertUniqueCornerRippleIds() {

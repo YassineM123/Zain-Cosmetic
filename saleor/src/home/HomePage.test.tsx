@@ -18,6 +18,10 @@ jest.mock("@dashboard/auth/useUser", () => ({
   }),
 }));
 
+jest.mock("./HomeEmptyState", () => ({
+  HomeEmptyState: () => <div data-test-id="home-empty-state" />,
+}));
+
 jest.mock("./HomeWidgetTabs", () => ({
   HomeWidgetTabs: () => <div data-test-id="home-widget-tabs" />,
 }));
@@ -127,7 +131,7 @@ describe("useHomeRouteParams", () => {
 });
 
 describe("HomePage states", () => {
-  it("renders neither Pulse promo nor tabs while loading", () => {
+  it("renders neither empty state nor tabs while loading", () => {
     // Arrange
     useExtensionsWithLoadingStateMock.mockReturnValue({
       extensions: { HOMEPAGE_WIDGETS: [] },
@@ -139,12 +143,11 @@ describe("HomePage states", () => {
 
     // Assert
     expect(screen.getByTestId("home-extensions-loading")).toBeInTheDocument();
-    expect(screen.queryByText("See how your store is doing")).not.toBeInTheDocument();
     expect(screen.queryByTestId("home-widgets-grid")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("home-pulse-cta")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("home-empty-state")).not.toBeInTheDocument();
   });
 
-  it("renders the Pulse empty state when loaded with no extensions", () => {
+  it("renders the empty state when loaded with no extensions", () => {
     // Arrange
     useExtensionsWithLoadingStateMock.mockReturnValue({
       extensions: { HOMEPAGE_WIDGETS: [] },
@@ -155,12 +158,7 @@ describe("HomePage states", () => {
     renderHomePage();
 
     // Assert
-    expect(screen.getByText("See how your store is doing")).toBeInTheDocument();
-    expect(screen.getByTestId("home-pulse-cta")).toBeInTheDocument();
-    expect(screen.getByTestId("home-create-own-homepage-link")).toHaveAttribute(
-      "href",
-      expect.stringContaining("extending-dashboard-with-apps"),
-    );
+    expect(screen.getByTestId("home-empty-state")).toBeInTheDocument();
   });
 
   it("keeps visited Home iframes mounted when /home redirects to the leftmost tab", () => {

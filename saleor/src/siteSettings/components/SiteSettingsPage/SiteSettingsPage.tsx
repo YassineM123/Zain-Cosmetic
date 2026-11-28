@@ -4,7 +4,6 @@ import { topNavDestinationMessages } from "@dashboard/components/AppLayout/TopNa
 import { CompanyAddressForm } from "@dashboard/components/CompanyAddressInput/CompanyAddressForm";
 import { type ConfirmButtonTransitionState } from "@dashboard/components/ConfirmButton";
 import Form from "@dashboard/components/Form";
-import { Link } from "@dashboard/components/Link";
 import { Savebar } from "@dashboard/components/Savebar";
 import { SettingsFieldStack } from "@dashboard/components/Settings/SettingsFieldStack";
 import { SettingsHubLayout } from "@dashboard/components/Settings/SettingsHubLayout";
@@ -40,12 +39,6 @@ const stockAvailabilityWebhooks = [
   WebhookEventTypeAsyncEnum.PRODUCT_VARIANT_OUT_OF_STOCK_FOR_CLICK_AND_COLLECT,
   WebhookEventTypeAsyncEnum.PRODUCT_VARIANT_BACK_IN_STOCK_FOR_CLICK_AND_COLLECT,
 ];
-
-const stockAvailabilityDocsUrl =
-  "https://docs.saleor.io/developer/stock/overview#legacy-stock-availability";
-
-const storefrontTrafficDocsUrl =
-  "https://docs.saleor.io/api-usage/authentication#blocking-storefront-traffic";
 
 interface SiteSettingsPageAddressFormData {
   city: string;
@@ -291,18 +284,7 @@ export const SiteSettingsPage = ({
                     id={settingsHashes.storeStorefrontTraffic}
                     name="allowStorefrontTraffic"
                     title={intl.formatMessage(messages.sectionStorefrontTrafficTitle)}
-                    description={
-                      <FormattedMessage
-                        {...messages.sectionStorefrontTrafficDescription}
-                        values={{
-                          a: chunks => (
-                            <Link href={storefrontTrafficDocsUrl} target="_blank">
-                              {chunks}
-                            </Link>
-                          ),
-                        }}
-                      />
-                    }
+                    description={intl.formatMessage(messages.sectionStorefrontTrafficDescription)}
                     checked={data.allowStorefrontTraffic}
                     disabled={disabled}
                     onCheckedChange={isEnabled =>
@@ -360,18 +342,7 @@ export const SiteSettingsPage = ({
                     id={settingsHashes.storeStockAvailability}
                     name="useLegacyShippingZoneStockAvailability"
                     title={intl.formatMessage(messages.sectionStockAvailabilityHeader)}
-                    description={
-                      <FormattedMessage
-                        {...messages.sectionStockAvailabilityDescription}
-                        values={{
-                          a: chunks => (
-                            <Link href={stockAvailabilityDocsUrl} target="_blank">
-                              {chunks}
-                            </Link>
-                          ),
-                        }}
-                      />
-                    }
+                    description={intl.formatMessage(messages.sectionStockAvailabilityDescription)}
                     checked={data.useLegacyShippingZoneStockAvailability}
                     disabled={disabled}
                     onCheckedChange={isEnabled =>

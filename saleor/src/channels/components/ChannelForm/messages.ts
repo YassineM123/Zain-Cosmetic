@@ -290,9 +290,9 @@ export const messages = defineMessages({
     description: "automatic completion cut-off date label",
   },
   automaticCompletionCutOffDateDescription: {
-    id: "jp2Jjs",
+    id: "vckexG",
     defaultMessage:
-      "Only checkouts created on or after this date will be automatically completed. If not set, current time will be used. {link}",
+      "Only checkouts created on or after this date will be automatically completed. If not set, current time will be used.",
     description: "automatic completion cut-off date description",
   },
   automaticCompletionCutOffDateCheckboxLabel: {
@@ -324,9 +324,9 @@ export const messages = defineMessages({
     description: "automatic completion disabled info message",
   },
   automaticCompletionZeroDelayWarning: {
-    id: "YTvn5m",
+    id: "q2qcXv",
     defaultMessage:
-      "Setting delay to 0 will complete checkouts immediately after payment. This may break your storefront if it expects the Checkout object to remain available. ({link})",
+      "Setting delay to 0 will complete checkouts immediately after payment. This may break your storefront if it expects the Checkout object to remain available.",
     description: "automatic completion zero delay warning message",
   },
   automaticCompletionCutOffDateEarlierWarning: {
