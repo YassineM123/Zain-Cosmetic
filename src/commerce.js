@@ -214,3 +214,21 @@ export async function completeCheckout(id, request = graphql) {
   }
   return payload.order;
 }
+
+// Persist only an order-attempt marker, never customer data or checkout tokens.
+export function hasPendingOrder(storage) {
+  try { return (storage ?? globalThis.localStorage).getItem("zain-order-pending") === "1"; }
+  catch { return false; }
+}
+
+export function beginOrderAttempt(storage) {
+  const target = storage ?? globalThis.localStorage;
+  if (target.getItem("zain-order-pending") === "1") return false;
+  target.setItem("zain-order-pending", "1");
+  return true;
+}
+
+export function finishOrderAttempt(storage) {
+  try { (storage ?? globalThis.localStorage).removeItem("zain-order-pending"); return true; }
+  catch { return false; }
+}
