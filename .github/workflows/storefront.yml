@@ -1,9 +1,9 @@
 name: Storefront validation
 on:
   push:
-    branches: [main, feature/phase-1-commerce-foundation]
+    branches: [main, feature/phase-1-commerce-foundation, feature/phase-2-commerce-operations]
   pull_request:
-    branches: [main]
+    branches: [main, feature/phase-1-commerce-foundation]
 permissions:
   contents: read
 jobs:
