@@ -25,3 +25,11 @@ jobs:
           cp common.env.example common.env
           cp backend.env.example backend.env
           docker compose config --quiet
+      - name: Install pinned browser and schema validation tools
+        run: npm install --no-save --package-lock=false playwright@1.58.2 graphql@16.11.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Validate GraphQL operations and mobile browser checkout
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/saleor/saleor/3.23/saleor/graphql/schema.graphql -o "$RUNNER_TEMP/saleor-schema.graphql"
+          node test/browser.mjs "$RUNNER_TEMP/saleor-schema.graphql"

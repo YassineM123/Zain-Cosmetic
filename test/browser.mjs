@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { chromium } from "playwright";
+import { buildSchema, parse, validate } from "graphql";
+
+const schema = buildSchema(await readFile(process.argv[2], "utf8"));
+const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
+const origin = "http://127.0.0.1:4173";
+let browser;
+try {
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(origin)).ok) break; } catch { /* wait for preview */ }
+    if (i === 49) throw new Error("Preview did not start");
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(10000);
+  const errors = [], operations = [];
+  page.on("pageerror", error => errors.push(error.message));
+  let unavailable = false, checkoutCount = 0, completionCount = 0;
+  const money = amount => ({ amount, currency: "TND" });
+  const variant = (id, name, amount, stock) => ({
+    id, name, trackInventory: true, quantityAvailable: stock, quantityLimitPerCustomer: null,
+    pricing: { price: { gross: money(amount) } },
+  });
+  const product = {
+    id: "product", slug: "cream", name: "Crème de test", isAvailable: true,
+    category: { slug: "soins", name: "Soins" }, thumbnail: null, description: null,
+    defaultVariant: { id: "v1" }, variants: [variant("v1", "50 ml", 18.9, 5), variant("v2", "100 ml", 25, 2)],
+  };
+  const checkout = { id: "checkout", subtotalPrice: { gross: money(25) },
+    shippingPrice: { gross: money(8) }, totalPrice: { gross: money(33) } };
+  await page.route("**/graphql/", async route => {
+    const request = route.request();
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    try {
+      const { query, variables } = request.postDataJSON();
+      const document = parse(query);
+      const validation = validate(schema, document);
+      assert.deepEqual(validation.map(error => error.message), [], "Saleor schema validation");
+      const operation = document.definitions[0].name.value;
+      operations.push(operation);
+      let data;
+      switch (operation) {
+        case "StorefrontCatalog":
+          if (unavailable) return route.fulfill({ status: 503, headers });
+          data = { products: { pageInfo: { hasNextPage: false, endCursor: null }, edges: [{ node: product }] } }; break;
+        case "CreateCheckout":
+          checkoutCount++;
+          assert.deepEqual(variables.input.lines, [{ variantId: "v2", quantity: 1 }]);
+          assert.equal(variables.input.email, "buyer@example.test");
+          assert.equal(variables.input.shippingAddress.postalCode, "2000");
+          data = { checkoutCreate: { checkout: { id: "checkout" }, errors: [] } }; break;
+        case "CalculateDelivery":
+          data = { deliveryOptionsCalculate: { deliveries: [
+            { id: "delivery1", shippingMethod: { name: "Express", active: true, price: money(12) } },
+            { id: "delivery2", shippingMethod: { name: "Standard", active: true, price: money(8) } }
+          ], errors: [] } }; break;
+        case "SelectDelivery":
+          assert.equal(variables.deliveryMethodId, "delivery2");
+          data = { checkoutDeliveryMethodUpdate: { checkout, errors: [] } }; break;
+        case "CheckoutQuote": data = { checkout }; break;
+        case "CompleteCheckout":
+          completionCount++;
+          data = { checkoutComplete: { order: { id: "order", number: "123" }, errors: [], confirmationNeeded: false } }; break;
+        default: throw new Error("Unexpected GraphQL operation " + operation);
+      }
+      await route.fulfill({ status: 200, headers, json: { data } });
+    } catch (error) {
+      errors.push(error.message);
+      await route.fulfill({ status: 500, headers, json: { errors: [{ message: error.message }] } });
+    }
+  });
+  await page.goto(origin + "/shop/cream");
+  await page.getByRole("heading", { name: "Crème de test", exact: true }).waitFor();
+  await page.getByRole("button", { name: "100 ml", exact: true }).click();
+  await page.getByRole("button", { name: "Ajouter au panier", exact: true }).click();
+  const drawer = page.locator(".drawer.open");
+  await drawer.getByText("100 ml", { exact: true }).waitFor();
+  // Stored cart contains identity and quantity only, not stale catalogue prices.
+  const entries = await page.evaluate(() => JSON.parse(localStorage.getItem("zain-cart")));
+  assert.deepEqual(entries, [{ slug: "cream", variantId: "v2", qty: 1 }]);
+  await drawer.getByRole("button", { name: "Passer la commande" }).click();
+  await page.getByLabel("Nom et prénom").fill("Test Client");
+  await page.locator('input[maxlength="8"]').fill("20123456");
+  await page.getByLabel("Email", { exact: true }).fill("buyer@example.test");
+  await page.getByLabel("Gouvernorat", { exact: true }).selectOption("Tunis");
+  await page.getByLabel("Délégation", { exact: true }).selectOption("Le Bardo");
+  await page.getByLabel("Code postal", { exact: true }).fill("2000");
+  await page.getByLabel("Adresse détaillée").fill("Rue de test");
+  await page.getByRole("button", { name: "Calculer la livraison" }).click();
+  await page.getByLabel("Livraison", { exact: true }).selectOption("delivery2");
+  await page.getByRole("button", { name: "Vérifier le total" }).click();
+  await page.getByText("Total à payer", { exact: true }).waitFor();
+  assert.match(await page.locator(".order-summary").innerText(), /33,000 TND/);
+  assert.equal(completionCount, 0, "Review must not create the order");
+  await page.getByRole("button", { name: "Confirmer la commande" }).click();
+  await page.getByRole("heading", { name: "Merci pour votre commande." }).waitFor();
+  assert.equal(checkoutCount, 1); assert.equal(completionCount, 1);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("zain-cart"))), []);
+  unavailable = true;
+  await page.goto(origin + "/shop/cream");
+  await page.getByRole("button", { name: "Réessayer" }).waitFor();
+  unavailable = false;
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await page.getByRole("heading", { name: "Crème de test", exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  assert.deepEqual([...new Set(operations)], ["StorefrontCatalog", "CreateCheckout", "CalculateDelivery", "SelectDelivery", "CheckoutQuote", "CompleteCheckout"]);
+  console.log("PASS: mobile browser catalogue, variant, persisted cart, reviewed checkout, successful order response, API outage/retry and GraphQL schema contract (intercepted test responses).");
+} finally {
+  try { await browser?.close(); } finally { preview.kill(); }
+}
