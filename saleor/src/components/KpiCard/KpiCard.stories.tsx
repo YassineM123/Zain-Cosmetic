@@ -156,3 +156,23 @@ export const Row: Story = {
     </Box>
   ),
 };
+
+export const WithChart: Story = {
+  args: {
+    title: "Refunds",
+    value: "1,171",
+    icon: <ShoppingCart size={16} />,
+    delta: { value: "+12%", trend: "up", tone: "negative" },
+    subtitle: "vs prev period",
+    chart: (
+      <svg viewBox="0 0 100 24" height={24} width="100%" preserveAspectRatio="none" aria-hidden>
+        <polyline
+          points="0,20 20,18 40,19 60,10 80,14 100,4"
+          fill="none"
+          stroke="currentColor"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    ),
+  },
+};

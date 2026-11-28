@@ -12711,6 +12711,140 @@ export function useCustomerGiftCardListLazyQuery(baseOptions?: ApolloReactHooks.
 export type CustomerGiftCardListQueryHookResult = ReturnType<typeof useCustomerGiftCardListQuery>;
 export type CustomerGiftCardListLazyQueryHookResult = ReturnType<typeof useCustomerGiftCardListLazyQuery>;
 export type CustomerGiftCardListQueryResult = Apollo.QueryResult<Types.CustomerGiftCardListQuery, Types.CustomerGiftCardListQueryVariables>;
+export const HomeAnalyticsOrdersDocument = gql`
+    query HomeAnalyticsOrders($first: Int!, $after: String, $channelId: ID!, $createdGte: DateTime!, $createdLte: DateTime!) {
+  orders(
+    first: $first
+    after: $after
+    sortBy: {field: CREATED_AT, direction: DESC}
+    where: {AND: [{channelId: {eq: $channelId}}, {createdAt: {gte: $createdGte, lte: $createdLte}}, {status: {oneOf: [UNFULFILLED, PARTIALLY_FULFILLED, FULFILLED, PARTIALLY_RETURNED, RETURNED, CANCELED]}}]}
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        created
+        status
+        subtotal {
+          net {
+            amount
+          }
+        }
+        total {
+          gross {
+            amount
+          }
+        }
+        undiscountedTotal {
+          gross {
+            amount
+          }
+        }
+        shippingPrice {
+          gross {
+            amount
+          }
+        }
+        totalCharged {
+          amount
+        }
+        totalRefunded {
+          amount
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useHomeAnalyticsOrdersQuery__
+ *
+ * To run a query within a React component, call `useHomeAnalyticsOrdersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useHomeAnalyticsOrdersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useHomeAnalyticsOrdersQuery({
+ *   variables: {
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *      channelId: // value for 'channelId'
+ *      createdGte: // value for 'createdGte'
+ *      createdLte: // value for 'createdLte'
+ *   },
+ * });
+ */
+export function useHomeAnalyticsOrdersQuery(baseOptions: ApolloReactHooks.QueryHookOptions<Types.HomeAnalyticsOrdersQuery, Types.HomeAnalyticsOrdersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<Types.HomeAnalyticsOrdersQuery, Types.HomeAnalyticsOrdersQueryVariables>(HomeAnalyticsOrdersDocument, options);
+      }
+export function useHomeAnalyticsOrdersLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<Types.HomeAnalyticsOrdersQuery, Types.HomeAnalyticsOrdersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<Types.HomeAnalyticsOrdersQuery, Types.HomeAnalyticsOrdersQueryVariables>(HomeAnalyticsOrdersDocument, options);
+        }
+export type HomeAnalyticsOrdersQueryHookResult = ReturnType<typeof useHomeAnalyticsOrdersQuery>;
+export type HomeAnalyticsOrdersLazyQueryHookResult = ReturnType<typeof useHomeAnalyticsOrdersLazyQuery>;
+export type HomeAnalyticsOrdersQueryResult = Apollo.QueryResult<Types.HomeAnalyticsOrdersQuery, Types.HomeAnalyticsOrdersQueryVariables>;
+export const HomeAnalyticsCustomersDocument = gql`
+    query HomeAnalyticsCustomers($first: Int!, $after: String, $joinedGte: DateTime!, $joinedLte: DateTime!) {
+  customers(
+    first: $first
+    after: $after
+    sortBy: {field: CREATED_AT, direction: DESC}
+    where: {dateJoined: {gte: $joinedGte, lte: $joinedLte}}
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        dateJoined
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useHomeAnalyticsCustomersQuery__
+ *
+ * To run a query within a React component, call `useHomeAnalyticsCustomersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useHomeAnalyticsCustomersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useHomeAnalyticsCustomersQuery({
+ *   variables: {
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *      joinedGte: // value for 'joinedGte'
+ *      joinedLte: // value for 'joinedLte'
+ *   },
+ * });
+ */
+export function useHomeAnalyticsCustomersQuery(baseOptions: ApolloReactHooks.QueryHookOptions<Types.HomeAnalyticsCustomersQuery, Types.HomeAnalyticsCustomersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<Types.HomeAnalyticsCustomersQuery, Types.HomeAnalyticsCustomersQueryVariables>(HomeAnalyticsCustomersDocument, options);
+      }
+export function useHomeAnalyticsCustomersLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<Types.HomeAnalyticsCustomersQuery, Types.HomeAnalyticsCustomersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<Types.HomeAnalyticsCustomersQuery, Types.HomeAnalyticsCustomersQueryVariables>(HomeAnalyticsCustomersDocument, options);
+        }
+export type HomeAnalyticsCustomersQueryHookResult = ReturnType<typeof useHomeAnalyticsCustomersQuery>;
+export type HomeAnalyticsCustomersLazyQueryHookResult = ReturnType<typeof useHomeAnalyticsCustomersLazyQuery>;
+export type HomeAnalyticsCustomersQueryResult = Apollo.QueryResult<Types.HomeAnalyticsCustomersQuery, Types.HomeAnalyticsCustomersQueryVariables>;
 export const PageTypeUpdateDocument = gql`
     mutation PageTypeUpdate($id: ID!, $input: PageTypeUpdateInput!) {
   pageTypeUpdate(id: $id, input: $input) {

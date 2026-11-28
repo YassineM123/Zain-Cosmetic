@@ -691,6 +691,10 @@
     "context": "success message after unassigning attributes from a model type",
     "string": "Model type updated"
   },
+  "0d5UZu": {
+    "context": "home analytics period option",
+    "string": "30 days"
+  },
   "0dCGBW": {
     "context": "button",
     "string": "Create structure"
@@ -1765,6 +1769,10 @@
     "context": "error message",
     "string": "Value is invalid"
   },
+  "57sFDz": {
+    "context": "home analytics, heading shown to staff without access to orders",
+    "string": "Welcome"
+  },
   "59XppT": {
     "context": "button",
     "string": "Approve"
@@ -1883,6 +1891,10 @@
   "5XG1CO": {
     "context": "acre-ft unit",
     "string": "acre-ft"
+  },
+  "5XJxDD": {
+    "context": "home analytics period option",
+    "string": "7 days"
   },
   "5ZYUn5": {
     "context": "Filter and element text",
@@ -2411,6 +2423,10 @@
     "context": "Number of variants that have stock available",
     "string": "{count, plural, one {# variant in stock} other {# variants in stock}}"
   },
+  "7Gh30U": {
+    "context": "home analytics KPI definition",
+    "string": "Share of orders whose items have all been shipped."
+  },
   "7H2D5m": {
     "context": "attribute value deleted",
     "string": "Value deleted"
@@ -2641,6 +2657,10 @@
   "8JEG80": {
     "context": "warning when authorized is less than total",
     "string": "The remaining authorization doesn't cover the balance. {shortfall} will need a separate payment."
+  },
+  "8Jot6b": {
+    "context": "home analytics, screen reader label of a small trend chart",
+    "string": "{metric} over the selected period"
   },
   "8K3PGM": {
     "context": "line rollup status when a transaction refund draft exists",
@@ -3300,6 +3320,10 @@
     "context": "sale status",
     "string": "Active"
   },
+  "AprXC+": {
+    "context": "home analytics KPI title",
+    "string": "Shipping"
+  },
   "AqAfTD": {
     "context": "channel detail cogs menu, reopens the Finish setting up this channel card after dismiss",
     "string": "Show setup checklist"
@@ -3754,6 +3778,10 @@
     "context": "dialog content",
     "string": "Which address would you like to use as shipping address for selected customer:"
   },
+  "CGrLty": {
+    "context": "home analytics KPI title",
+    "string": "Discounts"
+  },
   "CI5owv": {
     "context": "gift card history message when order link is unavailable",
     "string": "Gift card was used as a payment method on an order"
@@ -4098,6 +4126,10 @@
     "context": "transaction event type, transaction was chargeback by payment provider",
     "string": "Chargeback"
   },
+  "DXD2UA": {
+    "context": "home analytics, title of the main chart for today",
+    "string": "Net sales per hour"
+  },
   "DY3rsj": {
     "context": "settings search alias",
     "string": "automatic checkout completion"
@@ -4282,6 +4314,10 @@
     "context": "checkbox label",
     "string": "Charge taxes for this channel"
   },
+  "EZQGZd": {
+    "context": "home analytics KPI title",
+    "string": "Orders"
+  },
   "EZUwpG": {
     "context": "channel delivery card description",
     "string": "Shipping zones supplied through this channel. A zone can be shared with other channels."
@@ -4357,6 +4393,10 @@
   "EsZH44": {
     "context": "VariantDetailsChannelsAvailabilityCard item subtitle hidden",
     "string": "Hidden"
+  },
+  "Esh7uw": {
+    "context": "home analytics, change of a rate in percentage points, e.g. +2.5 pts",
+    "string": "{value} pts"
   },
   "EuOXmr": {
     "context": "add items title",
@@ -5015,6 +5055,10 @@
   "GyXEWS": {
     "string": "App created"
   },
+  "Gye8SL": {
+    "context": "home analytics, when the numbers were loaded; time is relative, e.g. 5 minutes ago",
+    "string": "Updated {time}"
+  },
   "GzbSQk": {
     "context": "Status label when object is scheduled to publish in a channel",
     "string": "Scheduled to publish"
@@ -5333,6 +5377,10 @@
   "I40r9Y": {
     "context": "WarehouseSettings all warehouses description",
     "string": "If selected customer will be able to choose this warehouse as pickup point.{break}Ordered products can be shipped here from a different warehouse"
+  },
+  "I464td": {
+    "context": "home analytics, message for staff without the manage orders permission",
+    "string": "Store numbers are visible to staff who can manage orders. Use the menu to get to your work."
   },
   "I5/gU5": {
     "context": "channel inventory card title",
@@ -5659,6 +5707,10 @@
   "JGmMYz": {
     "context": "accessible label for shipping zone count on channels list",
     "string": "{count, plural, one {# shipping zone} other {# shipping zones}}"
+  },
+  "JHqkn0": {
+    "context": "home analytics KPI definition",
+    "string": "Amounts refunded on orders placed in this period."
   },
   "JI2Xwp": {
     "context": "dialog title",
@@ -6352,6 +6404,10 @@
     "context": "voucher scope tile title",
     "string": "Entire order"
   },
+  "M37fb7": {
+    "context": "home analytics KPI change when the previous period was zero",
+    "string": "New"
+  },
   "M3OlSr": {
     "context": "error message",
     "string": "Maximum weight must be higher than minimum"
@@ -6371,6 +6427,10 @@
   "M6s/9e": {
     "context": "unassign country, dialog header",
     "string": "Remove from Shipping Zone"
+  },
+  "M7t8zS": {
+    "context": "home analytics, accessible label of the period selector",
+    "string": "Period"
   },
   "M8ME4X": {
     "context": "shown under expire orders when auto-confirm is enabled",
@@ -6464,6 +6524,10 @@
   "MMPgsZ": {
     "context": "staff deactivate dialog confirm button",
     "string": "Deactivate"
+  },
+  "MMc06E": {
+    "context": "home analytics KPI title",
+    "string": "Net sales"
   },
   "MNZY28": {
     "context": "table column header",
@@ -6746,6 +6810,10 @@
     "context": "bulk publish review spreadsheet paste hint",
     "string": "{hasStock, select, true {You can paste from a spreadsheet. Select a field and paste tab-separated rows to fill price, cost price, and stock down the list.} other {You can paste from a spreadsheet. Select a field and paste tab-separated rows to fill price and cost price down the list.}}"
   },
+  "NS7WFL": {
+    "context": "home analytics KPI title",
+    "string": "New customers"
+  },
   "NSOHa/": {
     "context": "gift card export dialog intro",
     "string": "Choose which gift cards to export and the file format. Only active, unused gift cards are included."
@@ -7008,6 +7076,10 @@
   "OTDo9I": {
     "context": "tab name",
     "string": "All staff members"
+  },
+  "OTTaCs": {
+    "context": "home analytics KPI title",
+    "string": "Average order value"
   },
   "OUMqG1": {
     "context": "label for remaining balance to capture",
@@ -7356,6 +7428,10 @@
     "context": "issue gift card button label",
     "string": "Issue"
   },
+  "PkEJBo": {
+    "context": "home analytics KPI title",
+    "string": "Refunds"
+  },
   "PkjQS6": {
     "context": "description",
     "string": "No results found"
@@ -7601,6 +7677,10 @@
   "QZVD+5": {
     "context": "button, unassign attribute from object",
     "string": "Unassign and save"
+  },
+  "QazXeA": {
+    "context": "home analytics KPI definition",
+    "string": "Difference between the price before and after discounts, vouchers and promotions."
   },
   "QclvqG": {
     "context": "input label",
@@ -8442,6 +8522,10 @@
     "context": "customer detail, label above the address when default billing and default shipping are the same",
     "string": "Default address"
   },
+  "U+QCuM": {
+    "context": "home analytics KPI definition",
+    "string": "Customer accounts created in this period, in all channels. Guest orders are not counted."
+  },
   "U/L97C": {
     "context": "grant refund table, edit reason button",
     "string": "Edit reason"
@@ -9111,6 +9195,10 @@
   },
   "WMNtD2": {
     "string": "The extension will have access to new permissions. From now on it will be able to use them to perform operations these permissions allow. You should ensure you trust the extension before you approve."
+  },
+  "WMfSHB": {
+    "context": "home analytics KPI definition",
+    "string": "Net sales divided by the number of orders."
   },
   "WNwbEi": {
     "context": "bulk publish confirm stock single warehouse detail",
@@ -10164,6 +10252,10 @@
     "context": "Title for configuration summary section",
     "string": "Configuration Summary"
   },
+  "aBEQ8E": {
+    "context": "home analytics error message",
+    "string": "The store numbers could not be loaded."
+  },
   "aBFzDG": {
     "context": "transaction flow authorize option description",
     "string": "Funds are held and must be captured manually. Use when you ship days later or adjust totals before charging."
@@ -10382,6 +10474,10 @@
   "axFFaD": {
     "context": "range input label",
     "string": "Postal codes (end)"
+  },
+  "axh7o0": {
+    "context": "home analytics KPI definition",
+    "string": "Share of canceled orders among all orders of this period."
   },
   "ayGq6n": {
     "context": "shipping method types help tooltip aria label",
@@ -11595,6 +11691,10 @@
     "context": "Dry run dialog header",
     "string": "Dry run"
   },
+  "fiPLQZ": {
+    "context": "home analytics KPI title",
+    "string": "Fulfillment rate"
+  },
   "fjPWOA": {
     "context": "header",
     "string": "Customer Overview"
@@ -11932,6 +12032,10 @@
   "gt05TH": {
     "context": "tooltip message",
     "string": "You don't have permission to manage staff"
+  },
+  "gwvC3c": {
+    "context": "home analytics KPI card, explains what the change is compared with",
+    "string": "vs previous period"
   },
   "gxPjIQ": {
     "string": "Are you sure you want to delete {email} from staff members?"
@@ -12565,6 +12669,10 @@
   "jDovoJ": {
     "context": "gift card history message",
     "string": "Gift card was issued"
+  },
+  "jDtD40": {
+    "context": "home analytics KPI title",
+    "string": "Total collected"
   },
   "jE6w+u": {
     "context": "ripple action linking to documentation",
@@ -13347,6 +13455,10 @@
     "context": "country rates list label for the default rate",
     "string": "Country default rate"
   },
+  "lo2o0Y": {
+    "context": "home analytics KPI title",
+    "string": "Cancellation rate"
+  },
   "loEfAh": {
     "context": "onboarding completed message",
     "string": "Onboarding completed 🎉"
@@ -13391,6 +13503,10 @@
   "lxP7Rb": {
     "context": "warning notification when some product image uploads in a batch failed",
     "string": "{success, plural, one {# image} other {# images}} added, {failed, plural, one {# failed} other {# failed}}"
+  },
+  "lxaG+I": {
+    "context": "home analytics period option",
+    "string": "Today"
   },
   "lxgrqS": {
     "context": "PDP schematic when the type has options turned off",
@@ -13659,6 +13775,10 @@
     "context": "label for currently selected warehouse",
     "string": "currently selected"
   },
+  "n1Ginz": {
+    "context": "home analytics KPI definition",
+    "string": "Orders placed in this period, without drafts and canceled orders."
+  },
   "n4wLTL": {
     "context": "create attribute dialog step two intro for product types",
     "string": "Add the choices merchants can pick from and set how this attribute behaves on products."
@@ -13728,6 +13848,10 @@
   "nHbJnd": {
     "context": "label shown instead of the pin button",
     "string": "Pinned by organization"
+  },
+  "nI/V/n": {
+    "context": "home analytics KPI definition",
+    "string": "Shipping charged to customers, tax included."
   },
   "nIuKz3": {
     "context": "Refund status none",
@@ -14153,6 +14277,10 @@
   "omdhZg": {
     "context": "store name field label",
     "string": "Store name"
+  },
+  "ony2jK": {
+    "context": "home analytics notice when not all orders could be loaded",
+    "string": "Showing the latest {loaded} of {total} orders. Older orders of the comparison period are left out, so the changes may be off."
   },
   "ooUWhl": {
     "context": "helper under create channel general info",
@@ -15365,6 +15493,10 @@
     "context": "header",
     "string": "Unnamed Webhook Details"
   },
+  "snZdLP": {
+    "context": "home analytics page heading",
+    "string": "Store overview"
+  },
   "snjvVg": {
     "context": "bulk publish select all hit max selection cap",
     "string": "Only {max} products can be selected at once. {skipped, plural, one {# more visible product was} other {# more visible products were}} not selected."
@@ -15453,6 +15585,10 @@
   "t4hWFu": {
     "context": "Shown while verification is in progress",
     "string": "Verifying..."
+  },
+  "t4rHU2": {
+    "context": "home analytics, button retrying after an error",
+    "string": "Try again"
   },
   "t5s7MG": {
     "context": "button to export staff email subjects and templates",
@@ -15604,6 +15740,10 @@
   "tpM9O2": {
     "context": "empty state when attribute is not assigned to product types",
     "string": "Not used on any product types yet."
+  },
+  "tpjHa4": {
+    "context": "home analytics period option",
+    "string": "90 days"
   },
   "tqJwfo": {
     "context": "button",
@@ -16000,6 +16140,10 @@
   "uy+tB8": {
     "context": "voucher status",
     "string": "Status"
+  },
+  "uyr109": {
+    "context": "home analytics, message when the store has no channel",
+    "string": "Create a channel to start selling; its numbers will appear here."
   },
   "v+tpSR": {
     "context": "dialog body explaining password-reset email for resend invite",
@@ -16533,6 +16677,10 @@
   "wVjyOX": {
     "string": "Fully authorised"
   },
+  "wWD+bS": {
+    "context": "home analytics, button reloading the numbers",
+    "string": "Refresh"
+  },
   "wWELJW": {
     "context": "search results",
     "string": "No products found"
@@ -16981,6 +17129,10 @@
   "yHeZRQ": {
     "string": "Product Export Failed"
   },
+  "yIJ96d": {
+    "context": "home analytics, title of the main chart",
+    "string": "Net sales per day"
+  },
   "yIgYca": {
     "context": "notification when every generated SKU already exists",
     "string": "All selected variants conflict with existing SKUs ({skus}). Change the SKU prefix or selection and try again."
@@ -17030,6 +17182,10 @@
   },
   "yT5zvU": {
     "string": "{counter,plural,one{Are you sure you want to delete this collection?} other{Are you sure you want to delete {displayQuantity} collections?}}"
+  },
+  "yU7y9f": {
+    "context": "home analytics KPI definition",
+    "string": "Order subtotals after discounts, without tax and shipping. Canceled orders are not counted."
   },
   "yYLFG8": {
     "context": "warehouse mention in shipping setup dialog",
@@ -17399,6 +17555,10 @@
   "zkfMxY": {
     "context": "create channel dialog description",
     "string": "A channel is a market: one currency and default country for prices, tax, and checkout."
+  },
+  "zkruuM": {
+    "context": "home analytics KPI definition",
+    "string": "Money actually charged on orders placed in this period."
   },
   "zl9Mr7": {
     "context": "shipping method channel availability empty state description",

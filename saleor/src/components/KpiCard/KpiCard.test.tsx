@@ -188,4 +188,22 @@ describe("KpiCard", () => {
     expect(screen.getByText("+12%")).toBeInTheDocument();
     expect(screen.getByText("vs prev period")).toBeInTheDocument();
   });
+
+  it("renders the chart slot below the value", () => {
+    // Arrange / Act
+    renderCard(<KpiCard title="Orders" value="28" chart={<svg data-test-id="kpi-sparkline" />} />);
+
+    // Assert
+    expect(screen.getByTestId("kpi-sparkline")).toBeInTheDocument();
+  });
+
+  it("does not render the chart slot while loading", () => {
+    // Arrange / Act
+    renderCard(
+      <KpiCard title="Orders" value="28" loading chart={<svg data-test-id="kpi-sparkline" />} />,
+    );
+
+    // Assert
+    expect(screen.queryByTestId("kpi-sparkline")).not.toBeInTheDocument();
+  });
 });

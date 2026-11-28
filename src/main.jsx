@@ -1,142 +1,96 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-
-import aboutHtml from "./framer-export/html/about-44b3dd6a90.html?raw";
-import blogHtml from "./framer-export/html/blog-bb2b9dd568.html?raw";
-import blogBringingHtml from "./framer-export/html/blog_bringing-you-luxurious-skincare-inspired-by-nature_E2_80_99s-finest-ingredients-3743d71088.html?raw";
-import blogCaringHtml from "./framer-export/html/blog_caring-for-your-skin-with-sustainable-and-eco-friendly-skincare-solutions-88bb8b329e.html?raw";
-import blogDesignedHtml from "./framer-export/html/blog_designed-to-keep-your-skin-balanced-fresh-and-naturally-beautiful-73f138339e.html?raw";
-import blogNourishingHtml from "./framer-export/html/blog_nourishing-your-skin-with-the-power-of-pure-natural-ingredients-e281c0555f.html?raw";
-import blogScienceHtml from "./framer-export/html/blog_where-nature-meets-science-for-healthy-glowing-skin-a6c16a5246.html?raw";
-import contactHtml from "./framer-export/html/contact-fa6f939965.html?raw";
-import homeHtml from "./framer-export/html/index-8a8eb468df.html?raw";
-import refundHtml from "./framer-export/html/refund-policy-950df51b3a.html?raw";
-import conditionerHtml from "./framer-export/html/shop_argan-oil-lavender-conditioner-30-ml-ba8243d759.html?raw";
-import shampooHtml from "./framer-export/html/shop_argan-oil-lavender-shampoo-30-ml-8ac6190bab.html?raw";
-import allCategoryHtml from "./framer-export/html/shop_categories_all-6ad25c782b.html?raw";
-import bodyWashCategoryHtml from "./framer-export/html/shop_categories_body-wash-faad5fed58.html?raw";
-import faceCreamCategoryHtml from "./framer-export/html/shop_categories_face-cream-2cf0186260.html?raw";
-import faceOilCategoryHtml from "./framer-export/html/shop_categories_face-oil-83c7bfb558.html?raw";
-import faceScrubCategoryHtml from "./framer-export/html/shop_categories_face-scrub-f83320f990.html?raw";
-import faceSerumCategoryHtml from "./framer-export/html/shop_categories_face-serum-91d8b0489a.html?raw";
-import curryCreamHtml from "./framer-export/html/shop_curry-leaves-face-cream-30-ml-0831f75871.html?raw";
-import bodyOilHtml from "./framer-export/html/shop_leafora-natural-body-oil-100ml-880f25ad33.html?raw";
-import bodyCareHtml from "./framer-export/html/shop_natural-body-care-100-ml-fccf69332a.html?raw";
-import serumHtml from "./framer-export/html/shop_natural-serum-for-woman-50-ml-31651f6695.html?raw";
-import pentavitinHtml from "./framer-export/html/shop_pentavitin-hibiscus-shampoo-300-ml-e9372f7234.html?raw";
-import scalpScrubHtml from "./framer-export/html/shop_tea-tree-oil-peppermint-scalp-scrub-50ml-cd9612f5fa.html?raw";
-import termsHtml from "./framer-export/html/terms-conditions-f9ec13fd3c.html?raw";
+import { brand } from "./brand";
 import "./styles.css";
 
-const FRAMER_ORIGIN = "https://next-principles-237866.framer.app";
-const NAVIGATION_MESSAGE = "zain-cosmetic:navigate";
-
-const pages = {
-  "/": homeHtml,
-  "/about": aboutHtml,
-  "/blog": blogHtml,
-  "/blog/bringing-you-luxurious-skincare-inspired-by-nature%E2%80%99s-finest-ingredients": blogBringingHtml,
-  "/blog/bringing-you-luxurious-skincare-inspired-by-nature’s-finest-ingredients": blogBringingHtml,
-  "/blog/caring-for-your-skin-with-sustainable-and-eco-friendly-skincare-solutions": blogCaringHtml,
-  "/blog/designed-to-keep-your-skin-balanced-fresh-and-naturally-beautiful": blogDesignedHtml,
-  "/blog/gentle-effective-skincare-inspired-by-nature-and-backed-by-care": blogHtml,
-  "/blog/nourishing-your-skin-with-the-power-of-pure-natural-ingredients": blogNourishingHtml,
-  "/blog/where-nature-meets-science-for-healthy-glowing-skin": blogScienceHtml,
-  "/contact": contactHtml,
-  "/refund-policy": refundHtml,
-  "/shop/argan-oil-lavender-conditioner-30-ml": conditionerHtml,
-  "/shop/argan-oil-lavender-shampoo-30-ml": shampooHtml,
-  "/shop/categories/all": allCategoryHtml,
-  "/shop/categories/body-wash": bodyWashCategoryHtml,
-  "/shop/categories/face-cream": faceCreamCategoryHtml,
-  "/shop/categories/face-oil": faceOilCategoryHtml,
-  "/shop/categories/face-scrub": faceScrubCategoryHtml,
-  "/shop/categories/face-serum": faceSerumCategoryHtml,
-  "/shop/curry-leaves-face-cream-30-ml": curryCreamHtml,
-  "/shop/leafora-natural-body-oil-100ml": bodyOilHtml,
-  "/shop/natural-body-care-100-ml": bodyCareHtml,
-  "/shop/natural-serum-for-woman-50-ml": serumHtml,
-  "/shop/pentavitin-hibiscus-shampoo-300-ml": pentavitinHtml,
-  "/shop/tea-tree-oil-peppermint-scalp-scrub-50ml": scalpScrubHtml,
-  "/terms-conditions": termsHtml,
+const A="/assets/";
+const products=[
+ {slug:"argan-oil-lavender-conditioner-30-ml",name:"Argan Oil & Lavender Conditioner",category:"face-oil",label:"Hair Care",price:29.9,old:34.9,image:A+"product-conditioner.png",desc:"Un soin nourrissant à l’huile d’argan qui adoucit, démêle et parfume délicatement les cheveux."},
+ {slug:"argan-oil-lavender-shampoo-30-ml",name:"Argan Oil & Lavender Shampoo",category:"body-wash",label:"Hair Care",price:27.9,image:A+"product-body-care.png",desc:"Un shampooing doux qui nettoie sans dessécher et laisse les cheveux brillants et légers."},
+ {slug:"curry-leaves-face-cream-30-ml",name:"Curry Leaves Face Cream",category:"face-cream",label:"Face Cream",price:39.9,image:A+"product-face-cream.png",desc:"Une crème visage onctueuse qui hydrate, protège et révèle l’éclat naturel de la peau."},
+ {slug:"leafora-natural-body-oil-100ml",name:"Natural Body Oil",category:"face-oil",label:"Body Oil",price:36.9,image:A+"product-conditioner.png",desc:"Une huile sèche satinée pour nourrir la peau et préserver sa souplesse au quotidien."},
+ {slug:"natural-body-care-100-ml",name:"Natural Body Care",category:"body-wash",label:"Body Care",price:34.9,image:A+"product-body-care.png",desc:"Un soin quotidien réconfortant, formulé pour une peau douce, hydratée et lumineuse."},
+ {slug:"natural-serum-for-woman-50-ml",name:"Natural Face Serum",category:"face-serum",label:"Face Serum",price:44.9,image:A+"product-face-cream.png",desc:"Un concentré léger qui aide à lisser, hydrater et raviver les peaux fatiguées."},
+ {slug:"pentavitin-hibiscus-shampoo-300-ml",name:"Pentavitin & Hibiscus Shampoo",category:"body-wash",label:"Hair Care",price:32.9,image:A+"product-conditioner.png",desc:"Une formule hydratante à l’hibiscus pour des cheveux souples, propres et faciles à coiffer."},
+ {slug:"tea-tree-oil-peppermint-scalp-scrub-50ml",name:"Tea Tree & Peppermint Scalp Scrub",category:"face-scrub",label:"Scalp Scrub",price:31.9,image:A+"product-body-care.png",desc:"Un gommage frais qui purifie le cuir chevelu et élimine les accumulations en douceur."},
+];
+const categories=[['all','Tous'],['face-cream','Crèmes'],['face-oil','Huiles'],['face-serum','Sérums'],['face-scrub','Gommages'],['body-wash','Corps & cheveux']];
+const tunisia={
+ "Ariana":["Ariana Ville","Ettadhamen","Kalaat El Andalous","La Soukra","Mnihla","Raoued","Sidi Thabet"],
+ "Béja":["Amdoun","Béja Nord","Béja Sud","Goubellat","Medjez El Bab","Nefza","Téboursouk","Testour","Thibar"],
+ "Ben Arous":["Ben Arous","Bou Mhel El Bassatine","El Mourouj","Ezzahra","Fouchana","Hammam Chott","Hammam Lif","Mégrine","Mohamedia","Mornag","Nouvelle Médina","Radès"],
+ "Bizerte":["Bizerte Nord","Bizerte Sud","Djoumine","El Alia","Ghar El Melh","Ghezala","Joumine","Mateur","Menzel Bourguiba","Menzel Jemil","Ras Jebel","Sejnane","Tinja","Utique"],
+ "Gabès":["Gabès Médina","Gabès Ouest","Gabès Sud","Ghannouch","Hamma","Mareth","Matmata","Menzel Habib","Métouia","Nouvelle Matmata"],
+ "Gafsa":["Belkhir","El Guettar","El Ksar","Gafsa Nord","Gafsa Sud","Mdhilla","Métlaoui","Moularès","Redeyef","Sened","Sidi Aïch"],
+ "Jendouba":["Aïn Draham","Balta-Bou Aouane","Bou Salem","Fernana","Ghardimaou","Jendouba","Jendouba Nord","Oued Meliz","Tabarka"],
+ "Kairouan":["Bou Hajla","Chebika","Echrarda","El Alâa","Haffouz","Hajeb El Ayoun","Kairouan Nord","Kairouan Sud","Nasrallah","Oueslatia","Sbikha"],
+ "Kasserine":["El Ayoun","Ezzouhour","Fériana","Foussana","Haïdra","Hassi El Ferid","Jedelienne","Kasserine Nord","Kasserine Sud","Majel Bel Abbès","Sbeïtla","Sbiba","Thala"],
+ "Kébili":["Douz Nord","Douz Sud","El Faouar","Kébili Nord","Kébili Sud","Souk Lahad"],
+ "Le Kef":["Dahmani","El Ksour","Jérissa","Kalâat Khasba","Kalâat Senan","Kef Est","Kef Ouest","Nebeur","Sakiet Sidi Youssef","Sers","Tajerouine","Touiref"],
+ "Mahdia":["Bou Merdes","Chebba","Chorbane","El Jem","Essouassi","Hebira","Ksour Essef","Mahdia","Melloulèche","Ouled Chamekh","Sidi Alouane"],
+ "La Manouba":["Borj El Amri","Douar Hicher","El Battan","Jedaida","Manouba","Mornaguia","Oued Ellil","Tebourba"],
+ "Médenine":["Ben Gardane","Beni Khedache","Djerba Ajim","Djerba Houmt Souk","Djerba Midoun","Médenine Nord","Médenine Sud","Sidi Makhlouf","Zarzis"],
+ "Monastir":["Bekalta","Bembla","Beni Hassen","Jemmal","Ksar Hellal","Ksibet El Médiouni","Moknine","Monastir","Ouerdanine","Sahline","Sayada-Lamta-Bou Hajar","Téboulba","Zéramdine"],
+ "Nabeul":["Béni Khalled","Béni Khiar","Bou Argoub","Dar Chaâbane El Fehri","El Haouaria","El Mida","Grombalia","Hammam Ghezèze","Hammamet","Kélibia","Korba","Menzel Bouzelfa","Menzel Temime","Nabeul","Soliman","Takelsa"],
+ "Sfax":["Agareb","Bir Ali Ben Khalifa","El Amra","El Hencha","Graïba","Jebiniana","Kerkennah","Mahrès","Menzel Chaker","Sakiet Eddaïer","Sakiet Ezzit","Sfax Ouest","Sfax Sud","Sfax Ville","Skhira","Thyna"],
+ "Sidi Bouzid":["Bir El Hafey","Cebbala Ouled Asker","Jilma","Meknassy","Menzel Bouzaiane","Mezzouna","Ouled Haffouz","Regueb","Sidi Ali Ben Aoun","Sidi Bouzid Est","Sidi Bouzid Ouest","Souk Jedid"],
+ "Siliana":["Bargou","Bou Arada","El Aroussa","Gaâfour","Kesra","Makthar","Rouhia","Sidi Bou Rouis","Siliana Nord","Siliana Sud"],
+ "Sousse":["Akouda","Bouficha","Enfidha","Hammam Sousse","Hergla","Kalâa Kebira","Kalâa Seghira","Kondar","M'saken","Sidi Bou Ali","Sidi El Hani","Sousse Jaouhara","Sousse Médina","Sousse Riadh","Sousse Sidi Abdelhamid"],
+ "Tataouine":["Bir Lahmar","Dehiba","Ghomrassen","Remada","Smar","Tataouine Nord","Tataouine Sud"],
+ "Tozeur":["Degueche","Hazoua","Nefta","Tameghza","Tozeur"],
+ "Tunis":["Bab Bhar","Bab Souika","Carthage","Cité El Khadra","Djebel Jelloud","El Kabaria","El Menzah","El Omrane","El Omrane Supérieur","El Ouardia","Ettahrir","Ezzouhour","Hraïria","La Goulette","La Marsa","Le Bardo","Le Kram","Médina","Séjoumi","Sidi El Béchir","Sidi Hassine"],
+ "Zaghouan":["Bir Mcherga","El Fahs","Nadhour","Saouaf","Zaghouan","Zriba"]
 };
-
-function normalizePath(pathname) {
-  const cleanPath = pathname.replace(/\/+$/, "") || "/";
-  return pages[cleanPath] ? cleanPath : decodeURI(cleanPath);
+const articles=[
+ {slug:"designed-to-keep-your-skin-balanced-fresh-and-naturally-beautiful",title:"Une peau équilibrée, fraîche et naturellement belle",date:"20 mai 2026",image:A+"product-face-cream.png"},
+ {slug:"bringing-you-luxurious-skincare-inspired-by-nature%E2%80%99s-finest-ingredients",title:"Des soins précieux inspirés des plus beaux ingrédients naturels",date:"15 avril 2026",image:A+"hero-zain.jpg"},
+ {slug:"where-nature-meets-science-for-healthy-glowing-skin",title:"Quand la nature rencontre la science pour une peau éclatante",date:"8 avril 2026",image:A+"product-conditioner.png"},
+ {slug:"nourishing-your-skin-with-the-power-of-pure-natural-ingredients",title:"Nourrir sa peau grâce à la puissance des ingrédients purs",date:"28 mars 2026",image:A+"product-body-care.png"},
+ {slug:"caring-for-your-skin-with-sustainable-and-eco-friendly-skincare-solutions",title:"Prendre soin de sa peau avec des solutions responsables",date:"24 mai 2026",image:A+"hero-zain.jpg"},
+ {slug:"gentle-effective-skincare-inspired-by-nature-and-backed-by-care",title:"Des soins doux, efficaces et inspirés par la nature",date:"12 mars 2026",image:A+"product-face-cream.png"},
+];
+const money=n=>n.toLocaleString("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3})+" TND";
+const gql=async(query,variables={})=>{const response=await fetch(import.meta.env.VITE_SALEOR_API_URL||"http://localhost:8000/graphql/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,variables})});if(!response.ok)throw new Error("Le serveur de commandes est indisponible.");const json=await response.json();if(json.errors?.length)throw new Error(json.errors[0].message);return json.data};
+async function submitSaleorOrder(cart,form){
+ const channel=import.meta.env.VITE_SALEOR_CHANNEL||"default-channel";
+ const lines=[];
+ for(const item of cart){const data=await gql(`query ProductVariant($slug:String!,$channel:String!){product(slug:$slug,channel:$channel){variants{id}}}`,{slug:item.slug,channel});const id=data.product?.variants?.[0]?.id;if(!id)throw new Error(`Le produit « ${item.name} » n'est pas configuré dans Saleor.`);lines.push({variantId:id,quantity:item.qty})}
+ const names=form.fullName.trim().split(/\s+/),firstName=names.shift()||form.fullName,lastName=names.join(" ")||"Client";
+ const address={firstName,lastName,phone:form.phone,streetAddress1:form.address,city:form.delegation,cityArea:form.governorate,countryArea:form.governorate,country:"TN",postalCode:"1000"};
+ const email=`commande-${form.phone.replace(/\D/g,'')}@zaincosmetic.tn`;
+ let data=await gql(`mutation CreateCheckout($input:CheckoutCreateInput!){checkoutCreate(input:$input){checkout{id deliveryMethods{id name}} errors{field message code}}}`,{input:{channel,email,lines,shippingAddress:address,billingAddress:address}});
+ let errors=data.checkoutCreate.errors;if(errors.length)throw new Error(errors.map(e=>e.message).join(" "));let checkout=data.checkoutCreate.checkout,method=checkout.deliveryMethods?.[0];if(!method)throw new Error("Aucune méthode de livraison n'est configurée pour cette adresse.");
+ data=await gql(`mutation Delivery($id:ID!,$deliveryMethodId:ID!){checkoutDeliveryMethodUpdate(id:$id,deliveryMethodId:$deliveryMethodId){checkout{id} errors{message}}}`,{id:checkout.id,deliveryMethodId:method.id});if(data.checkoutDeliveryMethodUpdate.errors.length)throw new Error(data.checkoutDeliveryMethodUpdate.errors.map(e=>e.message).join(" "));
+ data=await gql(`mutation Complete($id:ID!){checkoutComplete(id:$id){order{id number} errors{message code}}}`,{id:checkout.id});if(data.checkoutComplete.errors.length)throw new Error(data.checkoutComplete.errors.map(e=>e.message).join(" "));if(!data.checkoutComplete.order)throw new Error("Saleor n'a pas créé la commande. Activez « Allow unpaid orders » dans le channel.");return data.checkoutComplete.order;
 }
+const Store=createContext(); const useStore=()=>useContext(Store);
 
-function currentRoute() {
-  return normalizePath(window.location.pathname);
-}
+function Reveal({children,className=""}){const ref=useRef();useEffect(()=>{const el=ref.current,o=new IntersectionObserver(([e])=>{if(e.isIntersecting){el.classList.add("seen");o.disconnect()}},{threshold:.12});o.observe(el);return()=>o.disconnect()},[]);return <div ref={ref} className={`reveal ${className}`}>{children}</div>}
+function Icon({name}){let p={search:<><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,user:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,close:<path d="m5 5 14 14M19 5 5 19"/>}[name];return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">{p}</svg>}
+function Logo({go}){return <button className="wordmark" onClick={()=>go('/')}><i>◆</i><strong>ZAIN</strong><small>COSMETIC</small></button>}
+function Header(){const{go,menu,setMenu,setSearch,setCart,cart}=useStore();return <header className="site-header"><button className="menu-button" onClick={()=>setMenu(!menu)} aria-label="Menu"><span/><span/><span/></button><Logo go={go}/><div className="header-actions"><button onClick={()=>setSearch(true)}><Icon name="search"/></button><button className="hide-mobile"><Icon name="user"/></button><button onClick={()=>setCart(true)} className="cart-icon"><Icon name="bag"/><b>{cart.reduce((a,x)=>a+x.qty,0)}</b></button></div></header>}
+function Drawer({open,close,title,children,side="right"}){useEffect(()=>{const f=e=>e.key==='Escape'&&close();addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},[close]);return <><div className={`shade ${open?'open':''}`} onClick={close}/><aside className={`drawer ${side} ${open?'open':''}`} aria-hidden={!open}><div className="drawer-head"><h2>{title}</h2><button onClick={close}><Icon name="close"/></button></div>{children}</aside></>}
+function Overlays(){const{menu,setMenu,search,setSearch,cartOpen,setCart,go,cart,remove,change}=useStore();const[q,setQ]=useState('');let hits=q?products.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())):[];return <><Drawer open={menu} close={()=>setMenu(false)} title="Menu" side="left"><nav className="big-nav">{[['Accueil','/'],['Boutique','/shop/categories/all'],['À propos','/about'],['Journal','/blog'],['Contact','/contact']].map(x=><button onClick={()=>{go(x[1]);setMenu(false)}} key={x[1]}>{x[0]}</button>)}</nav><div className="drawer-social"><a href={brand.instagram}>Instagram</a><a href={brand.facebook}>Facebook</a></div></Drawer><Drawer open={search} close={()=>setSearch(false)} title="Rechercher"><input autoFocus className="search-input" value={q} onChange={e=>setQ(e.target.value)} placeholder="Produit, soin, catégorie…"/>{hits.map(p=><ProductLine key={p.slug} p={p} action={()=>{go('/shop/'+p.slug);setSearch(false)}}/>)}</Drawer><Drawer open={cartOpen} close={()=>setCart(false)} title="Votre panier"><div className="cart-list">{!cart.length&&<p>Votre panier est vide.</p>}{cart.map(x=><div className="cart-row" key={x.slug}><img src={x.image}/><div><button className="link" onClick={()=>go('/shop/'+x.slug)}>{x.name}</button><p>{money(x.price)}</p><div className="qty"><button onClick={()=>change(x.slug,-1)}>−</button><span>{x.qty}</span><button onClick={()=>change(x.slug,1)}>+</button></div></div><button className="remove" onClick={()=>remove(x.slug)}>×</button></div>)}</div>{!!cart.length&&<div className="cart-total"><p><span>Sous-total</span><b>{money(cart.reduce((a,x)=>a+x.price*x.qty,0))}</b></p><button className="dark-button" onClick={()=>{setCart(false);go('/checkout')}}>Passer la commande</button></div>}</Drawer></>}
+function Layout({children}){return <><Header/><Overlays/>{children}<Footer/></>}
+function ProductLine({p,action}){return <button className="product-line" onClick={action}><img src={p.image}/><span><b>{p.name}</b><small>{money(p.price)}</small></span></button>}
+function ProductCard({p}){const{go,add}=useStore();return <article className="product-card"><button className="product-photo" onClick={()=>go('/shop/'+p.slug)}><img src={p.image} alt={p.name}/><span>Voir le produit</span></button><small>{p.label}</small><button className="product-name" onClick={()=>go('/shop/'+p.slug)}>{p.name}</button><div><b>{money(p.price)}</b><button onClick={()=>add(p)}>+</button></div></article>}
+function Benefits(){return <section className="benefits">{[['◇','Formules choisies','Des produits sélectionnés avec soin pour votre routine.'],['○','Livraison en Tunisie','Un service rapide et suivi partout en Tunisie.'],['✓','Qualité garantie','Des références authentiques et contrôlées.'],['♡','Conseils personnalisés','Une équipe disponible pour vous guider.']].map(x=><article key={x[1]}><span>{x[0]}</span><h3>{x[1]}</h3><p>{x[2]}</p></article>)}</section>}
+function Home(){const{go}=useStore();return <main><section className="hero"><div className="hero-copy"><p className="eyebrow">Votre beauté, votre signature</p><h1>Le soin qui révèle votre éclat</h1><p>Soins, parfums et maquillage choisis pour sublimer votre beauté au quotidien.</p><button className="outline-button" onClick={()=>go('/shop/categories/all')}>Découvrir la boutique</button></div></section><Benefits/><Reveal className="section products-section"><Title over="Nos essentiels" title="Explorez nos incontournables"/><div className="product-grid">{products.slice(0,4).map(p=><ProductCard key={p.slug} p={p}/>)}</div></Reveal><Reveal className="split-story"><div className="story-image"/><div><p className="eyebrow">Notre univers</p><h2>La beauté qui vous ressemble</h2><p>Chez Zain Cosmetic, nous croyons qu’une routine réussie commence par des produits adaptés et un conseil sincère. Notre sélection réunit efficacité, plaisir et élégance.</p><button className="text-button" onClick={()=>go('/about')}>Découvrir notre histoire →</button></div></Reveal><section className="marquee"><div>SOINS VISAGE ✦ PARFUMS ✦ MAQUILLAGE ✦ BODY CARE ✦ BEAUTÉ EN TUNISIE ✦ </div></section><Reveal className="section"><Title over="Le journal" title="Conseils beauté & inspirations"/><div className="article-grid">{articles.slice(0,3).map(a=><ArticleCard key={a.slug} a={a}/>)}</div></Reveal><Newsletter/></main>}
+function Title({over,title}){return <header className="section-title"><p className="eyebrow">{over}</p><h2>{title}</h2></header>}
+function Shop({category='all'}){let list=category==='all'?products:products.filter(p=>p.category===category);const{go}=useStore();return <main className="page"><PageHero eyebrow="La boutique" title="Nos produits"/><nav className="filters">{categories.map(c=><button className={c[0]===category?'active':''} onClick={()=>go('/shop/categories/'+c[0])} key={c[0]}>{c[1]}</button>)}</nav><section className="product-grid catalog">{list.map(p=><ProductCard key={p.slug} p={p}/>)}</section></main>}
+function ProductPage({p}){const{add}=useStore();const[qty,setQty]=useState(1),[size,setSize]=useState('50 ml');return <main className="page product-page"><div className="product-gallery"><img src={p.image} alt={p.name}/></div><div className="product-info"><p className="eyebrow">{p.label}</p><h1>{p.name}</h1><h2>{money(p.price)}</h2><p className="lead">{p.desc}</p><label>Format</label><div className="sizes">{['50 ml','100 ml','150 ml'].map(s=><button className={size===s?'active':''} onClick={()=>setSize(s)}>{s}</button>)}</div><div className="buy-row"><div className="qty"><button onClick={()=>setQty(Math.max(1,qty-1))}>−</button><span>{qty}</span><button onClick={()=>setQty(qty+1)}>+</button></div><button className="dark-button" onClick={()=>add(p,qty)}>Ajouter au panier</button></div><details open><summary>Description</summary><p>{p.desc} Convient à une utilisation régulière. Appliquer selon vos besoins et conserver à l’abri de la chaleur.</p></details><details><summary>Livraison</summary><p>Livraison disponible partout en Tunisie. Le délai estimé est de 2 à 5 jours ouvrables.</p></details></div><Reveal className="related"><Title over="Vous aimerez aussi" title="Complétez votre routine"/><div className="product-grid">{products.filter(x=>x.slug!==p.slug).slice(0,3).map(x=><ProductCard key={x.slug} p={x}/>)}</div></Reveal></main>}
+function PageHero({eyebrow,title,text}){return <section className="page-hero"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{text&&<p>{text}</p>}</section>}
+function About(){return <main className="page"><PageHero eyebrow="Zain Cosmetic" title="Notre histoire" text="Une vision tunisienne de la beauté : personnelle, élégante et accessible."/><section className="about-grid"><div className="about-photo"/><Reveal><p className="eyebrow">Notre philosophie</p><h2>Vous aider à choisir, jamais à douter.</h2><p>Notre aventure est née d’une idée simple : rendre les belles découvertes cosmétiques plus accessibles, avec des conseils clairs et une expérience chaleureuse.</p><p>Nous sélectionnons chaque référence avec attention pour construire une boutique où la qualité, l’authenticité et la confiance passent avant tout.</p></Reveal></section><Benefits/><section className="mission"><article><h2>Notre mission</h2><p>Proposer des produits qui s’intègrent réellement à votre quotidien.</p></article><article><h2>Notre vision</h2><p>Devenir une destination beauté de référence en Tunisie.</p></article></section><Newsletter/></main>}
+function ArticleCard({a}){const{go}=useStore();return <article className="article-card" onClick={()=>go('/blog/'+a.slug)}><div><img src={a.image}/></div><small>{a.date}</small><h3>{a.title}</h3><button>Lire l’article →</button></article>}
+function Blog(){return <main className="page"><PageHero eyebrow="Journal" title="Conseils beauté & inspirations"/><section className="article-grid blog-grid">{articles.map(a=><ArticleCard key={a.slug} a={a}/>)}</section><Newsletter/></main>}
+function Article({a}){return <main className="page article-page"><PageHero eyebrow={a.date} title={a.title}/><img className="article-cover" src={a.image}/><article className="article-body"><p className="lead">Prendre soin de sa peau commence par comprendre ses besoins et choisir une routine simple, régulière et agréable.</p><h2>Pourquoi une routine adaptée change tout</h2><p>La peau évolue avec les saisons, le rythme de vie et l’environnement. Une sélection cohérente de produits aide à préserver son confort et son éclat sans multiplier les étapes.</p><h2>Les gestes essentiels</h2><ul><li>Nettoyer délicatement matin et soir.</li><li>Hydrater avec une texture adaptée à votre peau.</li><li>Protéger la peau du soleil et des agressions extérieures.</li><li>Introduire les actifs progressivement.</li></ul><blockquote>La meilleure routine est celle que vous prenez plaisir à suivre chaque jour.</blockquote><h2>Notre conseil</h2><p>Commencez par l’essentiel, observez votre peau et ajustez votre routine avec patience. Notre équipe reste disponible pour vous accompagner.</p></article></main>}
+function Contact(){return <main className="page"><PageHero eyebrow="Nous sommes là" title="Contactez-nous" text="Une question sur un produit, votre commande ou votre routine ? Écrivez-nous."/><section className="contact-grid"><div><h2>Parlons beauté</h2><p>Tunis, Tunisie</p><p>contact@zaincosmetic.tn</p><p>+216 00 000 000</p><p>Lun–Sam · 9h–18h</p></div><form onSubmit={e=>{e.preventDefault();alert('Merci ! Votre message a été envoyé.')}}><label>Nom<input required/></label><label>Email<input type="email" required/></label><label>Téléphone<input/></label><label>Message<textarea rows="6" required/></label><button className="dark-button">Envoyer le message</button></form></section></main>}
+function Policy({refund=false}){return <main className="page"><PageHero eyebrow="Informations" title={refund?'Retours & remboursements':'Conditions générales'}/><article className="policy"><h2>{refund?'Notre politique de retour':'Utilisation du site'}</h2><p>Les présentes informations s’appliquent aux achats effectués auprès de Zain Cosmetic en Tunisie.</p><h2>{refund?'Délai et conditions':'Commandes et prix'}</h2><p>{refund?'Vous pouvez demander un retour dans les 7 jours suivant la réception, si le produit est non ouvert, non utilisé et dans son emballage d’origine.':'Les prix sont affichés en dinars tunisiens. La commande est confirmée après validation de vos coordonnées et de la disponibilité des produits.'}</p><h2>Livraison</h2><p>Les délais sont indicatifs et peuvent varier selon la région. Nous vous informons en cas de retard exceptionnel.</p><h2>Besoin d’aide ?</h2><p>Contactez-nous à contact@zaincosmetic.tn pour toute question.</p></article></main>}
+function Checkout(){const{cart,clear,go}=useStore();const governorates=Object.keys(tunisia);const[form,setForm]=useState({fullName:'',phone:'',governorate:'',delegation:'',address:''}),[status,setStatus]=useState({loading:false,error:'',order:null});const set=(key,value)=>setForm(f=>({...f,[key]:value,...(key==='governorate'?{delegation:''}:{})}));const submit=async e=>{e.preventDefault();if(!cart.length)return setStatus({error:'Votre panier est vide.'});if(!/^[2459]\d{7}$/.test(form.phone.replace(/\s/g,'')))return setStatus({error:'Entrez un numéro tunisien valide de 8 chiffres.'});setStatus({loading:true,error:'',order:null});try{let order=await submitSaleorOrder(cart,{...form,phone:'+216'+form.phone.replace(/\s/g,'')});clear();setStatus({loading:false,error:'',order})}catch(error){setStatus({loading:false,error:error.message,order:null})}};if(status.order)return <main className="page"><section className="order-success"><span>✓</span><p className="eyebrow">Commande confirmée</p><h1>Merci pour votre commande.</h1><p>Votre commande <b>#{status.order.number}</b> est maintenant visible dans le Dashboard. Nous vous contacterons pour confirmer la livraison.</p><button className="dark-button" onClick={()=>go('/')}>Retour à l’accueil</button></section></main>;return <main className="page checkout-page"><PageHero eyebrow="Paiement à la livraison" title="Finaliser la commande" text="Remplissez vos coordonnées. Aucun paiement en ligne n’est demandé."/><div className="checkout-layout"><form className="order-form" onSubmit={submit}><h2>Adresse de livraison</h2><label>Nom et prénom<input required value={form.fullName} onChange={e=>set('fullName',e.target.value)} autoComplete="name"/></label><label>Numéro de téléphone<div className="phone-field"><span>+216</span><input required inputMode="numeric" maxLength="8" value={form.phone} onChange={e=>set('phone',e.target.value.replace(/\D/g,''))} placeholder="20 000 000"/></div></label><label>Gouvernorat<select required value={form.governorate} onChange={e=>set('governorate',e.target.value)}><option value="">Choisir un gouvernorat</option>{governorates.map(x=><option key={x}>{x}</option>)}</select></label><label>Délégation<select required disabled={!form.governorate} value={form.delegation} onChange={e=>set('delegation',e.target.value)}><option value="">Choisir une délégation</option>{(tunisia[form.governorate]||[]).map(x=><option key={x}>{x}</option>)}</select></label><label>Adresse détaillée<textarea required rows="4" value={form.address} onChange={e=>set('address',e.target.value)} placeholder="Rue, numéro, quartier, indication…"/></label>{status.error&&<p className="form-error" role="alert">{status.error}</p>}<button className="dark-button" disabled={status.loading}>{status.loading?'Création de la commande…':'Confirmer la commande'}</button></form><aside className="order-summary"><h2>Votre commande</h2>{cart.map(x=><div className="summary-line" key={x.slug}><img src={x.image}/><span><b>{x.name}</b><small>Quantité : {x.qty}</small></span><strong>{money(x.price*x.qty)}</strong></div>)}<p className="summary-total"><span>Total produits</span><b>{money(cart.reduce((a,x)=>a+x.price*x.qty,0))}</b></p><small>Les frais de livraison seront confirmés avec votre commande.</small></aside></div></main>}
+function Newsletter(){return <section className="newsletter"><div><p className="eyebrow">La newsletter Zain</p><h2>Recevez nos nouveautés et conseils beauté.</h2></div><form onSubmit={e=>e.preventDefault()}><input type="email" required placeholder="Votre adresse email"/><button>S’inscrire →</button></form></section>}
+function Footer(){const{go}=useStore();return <footer><div className="footer-brand"><Logo go={go}/><p>{brand.description}</p></div><div><h4>Explorer</h4><button onClick={()=>go('/shop/categories/all')}>Boutique</button><button onClick={()=>go('/about')}>À propos</button><button onClick={()=>go('/blog')}>Journal</button></div><div><h4>Aide</h4><button onClick={()=>go('/contact')}>Contact</button><button onClick={()=>go('/terms-conditions')}>Conditions</button><button onClick={()=>go('/refund-policy')}>Retours</button></div><div><h4>Suivez-nous</h4><a href={brand.instagram}>Instagram</a><a href={brand.facebook}>Facebook</a></div><p className="copyright">© 2026 Zain Cosmetic. Tous droits réservés.</p></footer>}
+function NotFound(){const{go}=useStore();return <main className="page"><PageHero eyebrow="Erreur 404" title="Cette page n’existe pas"/><div className="center"><button className="dark-button" onClick={()=>go('/')}>Retour à l’accueil</button></div></main>}
 
-function makeSrcDoc(html) {
-  const navigationBridge = `
-    <script>
-      (() => {
-        const appOrigin = "${window.location.origin}";
-        const framerOrigin = "${FRAMER_ORIGIN}";
-        const normalize = (href) => {
-          try {
-            const url = new URL(href, appOrigin);
-            if (url.origin === framerOrigin) return url.pathname + url.search + url.hash;
-            if (url.origin === appOrigin) return url.pathname + url.search + url.hash;
-          } catch (_) {}
-          return null;
-        };
-
-        document.addEventListener("click", (event) => {
-          const link = event.target.closest && event.target.closest("a[href]");
-          if (!link || link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const route = normalize(link.getAttribute("href"));
-          if (!route) return;
-          event.preventDefault();
-          window.parent.postMessage({ type: "${NAVIGATION_MESSAGE}", route }, appOrigin);
-        }, true);
-      })();
-    </script>
-  `;
-
-  return html
-    .replaceAll(FRAMER_ORIGIN, window.location.origin)
-    .replace("</head>", `<base href="${window.location.origin}/" /></head>`)
-    .replace("</body>", `${navigationBridge}</body>`);
-}
-
-function PreservedFramerPage() {
-  const [route, setRoute] = useState(() => currentRoute());
-
-  useEffect(() => {
-    const onPopState = () => setRoute(currentRoute());
-    const onMessage = (event) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.data?.type !== NAVIGATION_MESSAGE) return;
-      const nextUrl = new URL(event.data.route, window.location.origin);
-      const nextRoute = normalizePath(nextUrl.pathname);
-      window.history.pushState(null, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
-      setRoute(nextRoute);
-      window.scrollTo(0, 0);
-    };
-
-    window.addEventListener("popstate", onPopState);
-    window.addEventListener("message", onMessage);
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("message", onMessage);
-    };
-  }, []);
-
-  const html = pages[route] ?? homeHtml;
-  const srcDoc = useMemo(() => makeSrcDoc(html), [html]);
-
-  return (
-    <iframe
-      key={route}
-      title="Preserved Framer page"
-      className="page-frame"
-      srcDoc={srcDoc}
-    />
-  );
-}
-
-createRoot(document.getElementById("root")).render(<PreservedFramerPage />);
+function Router(){const{path}=useStore(),clean=decodeURI(path.replace(/\/$/,'')||'/');if(clean==='/')return <Home/>;if(clean==='/about')return <About/>;if(clean==='/contact')return <Contact/>;if(clean==='/checkout')return <Checkout/>;if(clean==='/blog')return <Blog/>;if(clean==='/terms-conditions')return <Policy/>;if(clean==='/refund-policy')return <Policy refund/>;let cat=clean.match(/^\/shop\/categories\/(.+)$/);if(cat)return <Shop category={cat[1]}/>;if(clean==='/shop')return <Shop/>;let ps=clean.match(/^\/shop\/(.+)$/);if(ps){let p=products.find(x=>x.slug===ps[1]);return p?<ProductPage p={p}/>:<NotFound/>}let as=clean.match(/^\/blog\/(.+)$/);if(as){let slug=encodeURI(as[1]).replace(/%2520/g,'%20');let a=articles.find(x=>decodeURI(x.slug)===decodeURI(as[1])||x.slug===slug);return a?<Article a={a}/>:<NotFound/>}return <NotFound/>}
+function App(){const[path,setPath]=useState(location.pathname),[menu,setMenu]=useState(false),[search,setSearch]=useState(false),[cartOpen,setCart]=useState(false),[cart,setItems]=useState(()=>JSON.parse(localStorage.getItem('zain-cart')||'[]'));useEffect(()=>{let f=()=>setPath(location.pathname);addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);useEffect(()=>localStorage.setItem('zain-cart',JSON.stringify(cart)),[cart]);const api=useMemo(()=>({path,go:n=>{history.pushState({},'',n);setPath(n);scrollTo(0,0)},menu,setMenu,search,setSearch,cartOpen,setCart,cart,clear:()=>setItems([]),add:(p,q=1)=>{setItems(c=>{let x=c.find(i=>i.slug===p.slug);return x?c.map(i=>i.slug===p.slug?{...i,qty:i.qty+q}:i):[...c,{...p,qty:q}]});setCart(true)},remove:s=>setItems(c=>c.filter(x=>x.slug!==s)),change:(s,d)=>setItems(c=>c.map(x=>x.slug===s?{...x,qty:Math.max(1,x.qty+d)}:x))}),[path,menu,search,cartOpen,cart]);return <Store.Provider value={api}><Layout><Router/></Layout></Store.Provider>}
+createRoot(document.getElementById('root')).render(<App/>);

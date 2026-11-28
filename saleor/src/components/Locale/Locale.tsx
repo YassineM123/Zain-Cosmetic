@@ -1,6 +1,6 @@
 // @ts-strict-ignore
 import useLocalStorage from "@dashboard/hooks/useLocalStorage";
-import { createContext, type ReactNode, useEffect, useRef, useState } from "react";
+import { createContext, type ReactNode, useEffect, useState } from "react";
 import { IntlProvider, ReactIntlErrorCode } from "react-intl";
 
 export enum Locale {
@@ -129,27 +129,47 @@ export const LocaleContext = createContext<LocaleContextType>({
 const { Consumer: LocaleConsumer, Provider: RawLocaleProvider } = LocaleContext;
 const LocaleProvider = ({ children }: { children: ReactNode }) => {
   const [locale, setLocale] = useLocalStorage("locale", defaultLocale);
-  const [messages, setMessages] = useState(undefined);
-  const loaded = useRef(false);
+  // Messages are stored with the locale they belong to, so text of the previous
+  // language is never shown under the new one while its file is still loading.
+  const [loadedMessages, setLoadedMessages] = useState<{
+    locale: Locale;
+    messages: LocaleMessages;
+  } | null>(null);
 
-  useEffect(() => {
-    async function changeLocale() {
-      if (locale !== Locale.EN && !loaded.current) {
-        // It seems like Webpack is unable to use aliases for lazy imports
-        const mod = await import(`../../../locale/${locale}.json`);
-
-        setMessages(mod.default);
-
-        if (!loaded.current) {
-          loaded.current = true;
-        }
-      } else {
-        setMessages(undefined);
+  useEffect(
+    function loadLocaleMessages() {
+      if (locale === Locale.EN) {
+        return;
       }
-    }
 
-    changeLocale();
-  }, [locale]);
+      let isCurrent = true;
+
+      // It seems like Webpack is unable to use aliases for lazy imports
+      import(`../../../locale/${locale}.json`)
+        .then(mod => {
+          if (isCurrent) {
+            setLoadedMessages({ locale, messages: mod.default });
+          }
+        })
+        .catch(error => {
+          console.error(`Could not load messages for locale "${locale}"`, error);
+        });
+
+      return function ignoreStaleLocaleLoad() {
+        isCurrent = false;
+      };
+    },
+    [locale],
+  );
+
+  useEffect(
+    function syncDocumentLanguage() {
+      document.documentElement.lang = locale;
+    },
+    [locale],
+  );
+
+  const messages = loadedMessages?.locale === locale ? loadedMessages.messages : undefined;
 
   return (
     <IntlProvider

@@ -18,8 +18,8 @@ jest.mock("@dashboard/auth/useUser", () => ({
   }),
 }));
 
-jest.mock("./HomeEmptyState", () => ({
-  HomeEmptyState: () => <div data-test-id="home-empty-state" />,
+jest.mock("./HomeAnalytics/HomeAnalytics", () => ({
+  HomeAnalytics: () => <div data-test-id="home-analytics" />,
 }));
 
 jest.mock("./HomeWidgetTabs", () => ({
@@ -131,7 +131,7 @@ describe("useHomeRouteParams", () => {
 });
 
 describe("HomePage states", () => {
-  it("renders neither empty state nor tabs while loading", () => {
+  it("renders neither analytics nor tabs while loading", () => {
     // Arrange
     useExtensionsWithLoadingStateMock.mockReturnValue({
       extensions: { HOMEPAGE_WIDGETS: [] },
@@ -144,10 +144,10 @@ describe("HomePage states", () => {
     // Assert
     expect(screen.getByTestId("home-extensions-loading")).toBeInTheDocument();
     expect(screen.queryByTestId("home-widgets-grid")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("home-empty-state")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("home-analytics")).not.toBeInTheDocument();
   });
 
-  it("renders the empty state when loaded with no extensions", () => {
+  it("renders the store analytics when loaded with no extensions", () => {
     // Arrange
     useExtensionsWithLoadingStateMock.mockReturnValue({
       extensions: { HOMEPAGE_WIDGETS: [] },
@@ -158,7 +158,7 @@ describe("HomePage states", () => {
     renderHomePage();
 
     // Assert
-    expect(screen.getByTestId("home-empty-state")).toBeInTheDocument();
+    expect(screen.getByTestId("home-analytics")).toBeInTheDocument();
   });
 
   it("keeps visited Home iframes mounted when /home redirects to the leftmost tab", () => {

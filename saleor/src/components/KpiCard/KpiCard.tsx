@@ -8,6 +8,11 @@ import styles from "./KpiCard.module.css";
 export interface KpiDelta {
   value: ReactNode;
   trend: "up" | "down" | "neutral";
+  /**
+   * Whether the change is good news. Defaults to the trend (up = good), which is
+   * wrong for metrics such as refunds, where going up is bad.
+   */
+  tone?: "positive" | "negative" | "neutral";
 }
 
 interface KpiCardProps {
@@ -18,6 +23,8 @@ interface KpiCardProps {
   tooltip?: ReactNode;
   valueTooltip?: ReactNode;
   delta?: KpiDelta;
+  /** Small visual shown under the value, e.g. a sparkline. */
+  chart?: ReactNode;
   loading?: boolean;
   active?: boolean;
   onSelect?: () => void;
@@ -29,6 +36,15 @@ const deltaTextColor = {
   down: "critical1",
   neutral: "default2",
 } as const;
+
+const toneTextColor = {
+  positive: "success1",
+  negative: "critical1",
+  neutral: "default2",
+} as const;
+
+const getDeltaColor = (delta: KpiDelta): (typeof toneTextColor)[keyof typeof toneTextColor] =>
+  delta.tone ? toneTextColor[delta.tone] : deltaTextColor[delta.trend];
 
 const DeltaIcon = ({ trend }: { trend: KpiDelta["trend"] }): JSX.Element => {
   if (trend === "up") {
@@ -54,6 +70,7 @@ export const KpiCard = ({
   tooltip,
   valueTooltip,
   delta,
+  chart,
   loading,
   active,
   onSelect,
@@ -181,9 +198,9 @@ export const KpiCard = ({
 
         <Box display="flex" alignItems="center" gap={1} className={styles.subtitleSlot}>
           {delta && (
-            <Box display="flex" alignItems="center" gap={0.5} color={deltaTextColor[delta.trend]}>
+            <Box display="flex" alignItems="center" gap={0.5} color={getDeltaColor(delta)}>
               <DeltaIcon trend={delta.trend} />
-              <Text size={1} fontWeight="medium" color={deltaTextColor[delta.trend]}>
+              <Text size={1} fontWeight="medium" color={getDeltaColor(delta)}>
                 {delta.value}
               </Text>
             </Box>
@@ -195,6 +212,7 @@ export const KpiCard = ({
           )}
         </Box>
       </Box>
+      {chart}
     </Box>
   );
 };

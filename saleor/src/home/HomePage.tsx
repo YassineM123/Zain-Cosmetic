@@ -5,7 +5,7 @@ import { useParams, useRouteMatch } from "react-router";
 import { Redirect } from "react-router-dom";
 
 import { filterHomeExtensions } from "./filterHomeExtensions";
-import { HomeEmptyState } from "./HomeEmptyState";
+import { HomeAnalytics } from "./HomeAnalytics/HomeAnalytics";
 import { HomeTabPanels } from "./HomeTabPanels";
 import { type HomeActiveTab } from "./HomeWidgetTabs";
 import { homeWidgetsUrl, homeWidgetUrl } from "./urls";
@@ -93,19 +93,19 @@ export const HomePage = () => {
   const { fullscreen, widgets } = filterHomeExtensions(extensions, userPermissions);
 
   if (loading) {
-    // No live data yet and no non-empty snapshot: stay blank so the Pulse
-    // empty state never appears as a loading placeholder.
+    // No live data yet and no non-empty snapshot: stay blank so the
+    // store analytics never flash in before installed homepage apps.
     return <Box height="100%" data-test-id="home-extensions-loading" />;
   }
 
   if (fullscreen.length === 0 && widgets.length === 0) {
-    return <HomeEmptyState />;
+    return <HomeAnalytics />;
   }
 
   const leftmostUrl = resolveLeftmostTabUrl(fullscreen, widgets);
 
   if (!leftmostUrl) {
-    return <HomeEmptyState />;
+    return <HomeAnalytics />;
   }
 
   const { activeTab, redirectTo } = resolveHomeTab({
