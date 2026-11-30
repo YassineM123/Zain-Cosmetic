@@ -5,10 +5,9 @@ export function recommend(products,{category="all",query="",budget=null,limit=6}
  const rows=[];
  for(const p of products){
   if(category!=="all"&&p.category!==category)continue;
-  const variants=(p.variants||[]).filter(v=>v.limit>0&&Number.isFinite(v.price)&&v.price>=0&&(budget===null||v.price<=budget)).sort((a,b)=>a.price-b.price);
+  const title=norm([p.name,p.label].join(" ")),description=norm(p.desc);
+  const variants=(p.variants||[]).filter(v=>v.limit>0&&Number.isFinite(v.price)&&v.price>=0&&(budget===null||v.price<=budget)&&words.every(w=>title.includes(w)||description.includes(w)||norm(v.name).includes(w))).sort((a,b)=>a.price-b.price);
   if(!variants.length)continue;
-  const title=norm([p.name,p.label].join(" ")),body=norm([p.desc,...variants.map(v=>v.name)].join(" "));
-  if(words.some(w=>!title.includes(w)&&!body.includes(w)))continue;
   const score=words.reduce((s,w)=>s+(title.includes(w)?2:1),0);
   rows.push({product:p,variant:variants[0],score});
  }

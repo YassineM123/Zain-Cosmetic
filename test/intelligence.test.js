@@ -10,6 +10,8 @@ test("recommendations enforce category, budget, stock and normalized preferences
  assert.deepEqual(recommend(products,{budget:-1}),[]);
  assert.deepEqual(recommend(products,{query:"inexistant"}),[]);
  assert.equal(recommend(products,{limit:1})[0].product.slug,"perfume");
+ const two={...products[0],variants:[...products[0].variants,{id:"larger",name:"200 ml",price:40,limit:1}]};
+ assert.equal(recommend([two],{query:"200 ml"})[0].variant.id,"larger");
 });
 const now=new Date("2026-11-30T11:00:00Z");
 const orders=Array.from({length:14},(_,i)=>({id:String(i),isPaid:true,status:"FULFILLED",created:"2026-11-15T12:00:00Z"}));

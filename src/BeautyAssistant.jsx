@@ -3,7 +3,7 @@ import {recommend} from "./intelligence.js";
 import "./beauty.css";
 
 const money=n=>n.toLocaleString("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3})+" TND";
-export default function BeautyAssistant({products,catalog,go,retry}){
+export default function BeautyAssistant({products,catalog,go,retry,add,cart}){
  const [category,setCategory]=useState("all"),[query,setQuery]=useState(""),[budget,setBudget]=useState(""),[criteria,setCriteria]=useState(null);
  const categories=[...new Map(products.filter(p=>p.category).map(p=>[p.category,p.label]))];
  const results=useMemo(()=>criteria?recommend(products,criteria):[],[products,criteria]);
@@ -21,7 +21,7 @@ export default function BeautyAssistant({products,catalog,go,retry}){
   {catalog.error&&<div role="alert"><p>{catalog.error}</p><button onClick={retry}>Réessayer</button></div>}
   {criteria&&!catalog.loading&&!catalog.error&&<section className="beauty-results" aria-label="Recommandations"><h2>Vos recommandations</h2><p role="status">{results.length} suggestion{results.length===1?"":"s"}</p>
    {!results.length&&<p>Aucun produit disponible ne correspond. Modifiez vos critères.</p>}
-   <div className="beauty-grid">{results.map(({product:p,variant:v})=><article key={p.slug}><img src={p.image} alt={p.name}/><h3>{p.name}</h3><p>{v.name} — {money(v.price)}</p><button className="text-button" onClick={()=>go("/shop/"+p.slug)}>Voir {p.name}</button></article>)}</div>
+   <div className="beauty-grid">{results.map(({product:p,variant:v})=><article key={p.slug}><img src={p.image} alt={p.name}/><h3>{p.name}</h3><p>{v.name} — {money(v.price)}</p><button className="text-button" onClick={()=>go("/shop/"+p.slug)}>Voir {p.name}</button><button className="dark-button" disabled={(cart.find(x=>x.variantId===v.id)?.qty||0)>=v.limit} onClick={()=>add(p,1,v.id)}>Ajouter ce format</button></article>)}</div>
    <small>Le prix et le stock définitifs sont vérifiés lors de la commande. Vérifiez les ingrédients et les conseils du fabricant.</small>
   </section>}
  </main>;
