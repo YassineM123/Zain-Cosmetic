@@ -20,6 +20,7 @@ jobs:
       - run: npm run build
       - run: node --check marketing-server/server.js
       - run: node --check crm/server.js
+      - run: node --check intelligence/server.js
       - name: Validate local Docker configuration
         working-directory: saleor-backend
         run: |

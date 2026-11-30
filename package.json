@@ -7,9 +7,10 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test test/commerce.test.js test/marketing.test.js test/crm.test.js",
+    "test": "node --test test/commerce.test.js test/marketing.test.js test/crm.test.js test/intelligence.test.js",
     "marketing:start": "node --env-file=marketing-server/.env marketing-server/server.js",
-    "crm:start": "node --env-file=crm/.env crm/server.js"
+    "crm:start": "node --env-file=crm/.env crm/server.js",
+    "intelligence:start": "node --env-file=intelligence/.env intelligence/server.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.0",

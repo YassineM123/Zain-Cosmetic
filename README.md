@@ -29,6 +29,10 @@ Consent-based Meta Pixel events, order attribution, paid-order Conversions API a
 
 Optional standalone staff inbox for Meta messaging, CRM contacts, Saleor order history and draft creation. See [CRM setup and acceptance](crm/README.md). No new credentials are required for the existing storefront.
 
+## Artificial Intelligence — Phase 5
+
+Guided catalogue recommendations and a protected staff intelligence dashboard for read-only stock alerts, demand forecasts and optional model-generated summaries. See [setup and acceptance](intelligence/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

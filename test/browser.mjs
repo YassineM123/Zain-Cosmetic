@@ -5,9 +5,10 @@ import { chromium } from "playwright";
 import { buildSchema, parse, validate } from "graphql";
 import {ordersQuery,orderQuery} from "../marketing-server/lib.js";
 import {draftQuery,catalogQuery,historyQuery} from "../crm/lib.js";
+import {demandQuery,inventoryQuery} from "../intelligence/agents.js";
 
 const schema = buildSchema(await readFile(process.argv[2], "utf8"));
-for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
+for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
 const origin = "http://127.0.0.1:4173";
 let browser;
@@ -79,6 +80,16 @@ try {
       await route.fulfill({ status: 500, headers, json: { errors: [{ message: error.message }] } });
     }
   });
+  await page.goto(origin + "/beauty-assistant");
+  await page.getByRole("heading",{name:"Assistant beauté",exact:true}).waitFor();
+  await page.getByLabel("Produit ou préférence").fill("creme");
+  await page.getByLabel("Budget maximum (TND)").fill("20");
+  await page.getByRole("button",{name:"Trouver mes produits"}).click();
+  await page.getByRole("heading",{name:"Crème de test",exact:true}).waitFor();
+  await page.getByLabel("Budget maximum (TND)").fill("10");
+  await page.getByRole("button",{name:"Trouver mes produits"}).click();
+  await page.getByText("Aucun produit disponible ne correspond.",{exact:false}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await page.goto(origin + "/shop/categories/all?utm_source=fb&utm_id=12345");
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("zain-meta-campaign")),null);
   await page.getByRole("button",{name:"Préférences marketing",exact:true}).click();
