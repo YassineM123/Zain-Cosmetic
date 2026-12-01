@@ -6,7 +6,7 @@ import {chromium} from "playwright";
 import {parseUsers,openAudit} from "../unified/core.js";
 import {handler} from "../unified/server.js";
 const salt="b".repeat(32),password="browser-test-password",username="operator";
-const users=parseUsers(JSON.stringify([{username,salt,hash:scryptSync(password,Buffer.from(salt,"hex"),64).toString("hex"),permissions:["overview","crm","audit"]}]));
+const users=parseUsers(JSON.stringify([{username,salt,hash:scryptSync(password,Buffer.from(salt,"hex"),64).toString("hex"),permissions:["overview","crm","audit","bi","ds"]}]));
 const audit=openAudit(":memory:");
 let calls=0;
 const config={users,origin:"",upstreams:{crm:{port:8788,password:"fake-service-secret"}},paths:{},saleorDashboard:"",audit};
@@ -35,5 +35,16 @@ try{
  await page.getByRole("cell",{name:"303",exact:true}).waitFor();
  await page.getByRole("navigation").getByRole("link",{name:"Vue générale"}).click();
  await page.getByRole("heading",{name:"Vue générale",exact:true}).waitFor();
- console.log("PASS: unified portal mobile navigation, authenticated module form and audit.");
+ await page.getByRole("navigation").getByRole("link",{name:"Business Intelligence"}).click();
+ await page.getByRole("heading",{name:"Business Intelligence",exact:true}).waitFor();
+ await page.getByLabel("Comparer avec").selectOption("year");
+ await page.getByRole("button",{name:"Comparer",exact:true}).click();
+ await page.waitForURL(url=>url.pathname==="/bi"&&url.searchParams.get("compare")==="year");
+ await page.getByRole("heading",{name:"Rentabilité produits"}).waitFor();
+ await page.getByRole("navigation").getByRole("link",{name:"Data Science"}).click();
+ await page.getByRole("heading",{name:"Data Science",exact:true}).waitFor();
+ await page.getByLabel("Délai fournisseur (jours)").fill("14");
+ await page.getByRole("button",{name:"Recalculer"}).click();
+ await page.waitForURL(url=>url.pathname==="/data-science"&&url.searchParams.get("lead")==="14");
+ console.log("PASS: unified portal mobile navigation, authenticated module form, audit and analytics filters.");
 }finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));audit.close();}

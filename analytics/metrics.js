@@ -1,7 +1,7 @@
 import {dateRange,summarize,loadMeta} from "../marketing-server/lib.js";
 import {gql} from "../crm/lib.js";
 import {DatabaseSync} from "node:sqlite";
-import {readFile} from "node:fs/promises";
+import {readFile,stat} from "node:fs/promises";
 const DAY=86400000, day=t=>new Date(t).toISOString().slice(0,10);
 const valid=o=>o?.id&&!["DRAFT","CANCELED","EXPIRED"].includes(o.status);
 const unique=rows=>[...new Map(rows.filter(valid).map(o=>[o.id,o])).values()];
@@ -135,11 +135,11 @@ export async function buildBI(config,range,request=fetch){
  const configured=!!(saleor.url&&saleor.token),missing={status:"not_configured",data:null};
  const a=configured?capture(()=>orders(saleor,range.current,call)):Promise.resolve(missing);
  const b=configured?capture(()=>orders(saleor,range.previous,call)):Promise.resolve(missing);
- const ledger=config.costFile?await capture(async()=>validateCosts(await readFile(config.costFile,"utf8"))):missing;
+ const ledger=config.costFile?await capture(async()=>{const info=await stat(config.costFile);if(!info.isFile()||info.size>16*1024*1024)throw Error("Cost ledger exceeds size limit");return validateCosts(await readFile(config.costFile,"utf8"));}):missing;
  const [current,previous]=await Promise.all([a,b]);
- const salesPair=[current,previous].map((s,i)=>s.status==="ok"?{status:"ok",data:sales(s.data,i?range.previous:range.current)}:s);
- const marginPair=[current,previous].map(s=>s.status==="ok"?{status:"ok",data:margin(s.data,ledger.data)}:s);
- const ads=await Promise.all([current,previous].map((s,i)=>s.status==="ok"&&config.marketing?.metaToken?capture(async()=>marketingMetrics(await loadMeta(config.marketing,i?range.previous:range.current,call),s.data)):Promise.resolve(missing)));
+ const salesPair=await Promise.all([current,previous].map((s,i)=>s.status==="ok"?capture(()=>sales(s.data,i?range.previous:range.current)):s));
+ const marginPair=await Promise.all([current,previous].map(s=>s.status==="ok"?capture(()=>margin(s.data,ledger.data)):s));
+ const ads=await Promise.all([current,previous].map((s,i)=>!config.marketing?.metaToken?missing:s.status!=="ok"?{status:s.status,data:null}:capture(async()=>marketingMetrics(await loadMeta(config.marketing,i?range.previous:range.current,call),s.data))));
  const log=await Promise.all([range.current,range.previous].map(r=>config.paths?.logistics?capture(()=>logistics(config.paths.logistics,r)):Promise.resolve(missing)));
  return {range,sales:salesPair,margin:marginPair,ads,log,ledgerStatus:ledger.status};
 }
@@ -150,5 +150,5 @@ export async function buildDS(config,lead,safety,request=fetch,now=new Date()){
  if(history.status!=="ok")return {status:"unavailable"};
  const slice=n=>history.data.filter(o=>day(Date.parse(o.created))>=day(Date.parse(end)-(n-1)*DAY));
  const inventory=await capture(()=>pages(saleor,queries.stock,{},"products",call));
- return {status:"ok",asOf:end,rfm:rfm(history.data,end),forecast:forecast(slice(56),end),stock:inventory.status==="ok"?{status:"ok",data:replenishment(slice(28),inventory.data,lead,safety)}:inventory,lead,safety};
+ try{return {status:"ok",asOf:end,rfm:rfm(history.data,end),forecast:forecast(slice(56),end),stock:inventory.status==="ok"?await capture(()=>replenishment(slice(28),inventory.data,lead,safety)):inventory,lead,safety};}catch{return {status:"unavailable"};}
 }
