@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import http from "node:http";
+import {once} from "node:events";
+import {chromium} from "playwright";
+import {openRegistry,tokenHash} from "../saas/core.js";
+import {handler} from "../saas/server.js";
+const registry=openRegistry(":memory:"),token="a".repeat(64),config={registry,origin:"",username:"operator",password:"long-browser-test-password",csrf:"test-secret"};
+const server=http.createServer(handler(config));server.listen(0,"127.0.0.1");await once(server,"listening");config.origin="http://127.0.0.1:"+server.address().port;
+let browser;
+try{
+ browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844},httpCredentials:{username:config.username,password:config.password}});
+ await page.goto(config.origin);
+ await page.getByLabel("Identifiant boutique").fill("demo-shop");
+ await page.getByLabel("Nom commercial").fill("Demo Boutique");
+ await page.getByLabel("Origine boutique HTTPS").fill("https://shop.example");
+ await page.getByLabel("Origine portail HTTPS").fill("https://admin.example");
+ await page.getByLabel("Référence déploiement isolé").fill("vm-demo");
+ await page.getByLabel("Empreinte SHA-256 du jeton").fill(tokenHash(token));
+ await page.getByLabel("Début UTC",{exact:true}).fill("2026-01-01");
+ await page.getByLabel("Fin incluse UTC",{exact:true}).fill("2099-12-31");
+ await page.getByRole("button",{name:"Créer le dossier"}).click();
+ await page.waitForURL(url=>url.searchParams.get("tenant")==="demo-shop");
+ assert.equal(registry.get("demo-shop").status,"pending");
+ const activation=page.locator("form").filter({has:page.getByRole("button",{name:"Activer le portail"})});
+ await activation.getByLabel("Référence de recette isolation / sauvegarde").fill("Staging isolation test evidence 123");
+ await activation.getByLabel("Je confirme cette opération.").check();
+ await activation.getByRole("button",{name:"Activer le portail"}).click();
+ await page.getByRole("button",{name:"Suspendre le portail"}).waitFor();
+ assert.equal(registry.entitlement("demo-shop",token,"https://admin.example").active,true);
+ const suspend=page.locator("form").filter({has:page.getByRole("button",{name:"Suspendre le portail"})});
+ await suspend.getByLabel("Je confirme cette opération.").check();
+ await suspend.getByRole("button",{name:"Suspendre le portail"}).click();
+ await page.getByRole("button",{name:"Activer le portail"}).waitFor();
+ assert.equal(registry.entitlement("demo-shop",token,"https://admin.example").active,false);
+ console.log("PASS: SaaS Super Admin onboarding, activation and suspension in mobile browser.");
+}finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));registry.close();}

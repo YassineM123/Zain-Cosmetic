@@ -14,3 +14,5 @@ Build-time VITE_BRAND_* name, wordmark, subtitle, tagline, description and socia
 
 ## Acceptance
 Run npm test, npm run build and browser/schema CI. Validate two real isolated staging deployments, cross-tenant denial, provider credentials, separate domains, backup/restore and subscription transitions before sales. No real tenant infrastructure or billing created by code tests. Back up registry separately from tenants, encrypted off-host. See ops/README.md.
+
+For a different brand name, unspecified social links are omitted rather than pointing to Zain. All public variables must be reviewed before building. Tenant portals are not a substitute for physical deployment isolation.
