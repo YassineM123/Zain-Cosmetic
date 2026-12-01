@@ -1,4 +1,5 @@
 import http from "node:http";
+import {boundedHandler} from "../ops/http.js";
 import {safeEqual} from "../crm/lib.js";
 import {runAgents,generateBrief} from "./agents.js";
 const e=process.env;
@@ -17,7 +18,7 @@ function render(report,brief="",warning=""){
  return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Zain Intelligence</title><style>body{font:16px system-ui;background:#f6f5ef;color:#202820;margin:0}main{max-width:1000px;margin:auto;padding:24px}section{background:white;padding:18px;margin:16px 0;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}button{padding:12px;background:#416b50;color:white;border:0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}small{display:block;line-height:1.6}</style><main><h1>Zain Intelligence</h1><p>Agents métier · lecture seule · données Saleor</p><section><h2>Agent prévisions</h2><p>Commandes actuellement payées créées sur les 28 derniers jours UTC : <b>'+d.observed+'</b></p><p>Projection sur 7 jours : <b>'+escape(fmt(d.expectedSevenDays))+'</b></p><p>Erreur absolue moyenne de validation (commandes/jour) : '+escape(fmt(d.holdoutMae))+'</p><small>Moyenne historique, pas une garantie de ventes. Au moins 10 commandes payées nécessaires. Les remboursements et variations de demande ne sont pas modélisés.</small></section><section><h2>Agent stock</h2><p>'+report.stock.length+' variantes suivies à 5 unités disponibles ou moins.</p><table><thead><tr><th>Produit</th><th>Variante</th><th>Disponible</th></tr></thead><tbody>'+report.stock.map(s=>'<tr><td>'+escape(s.name)+'</td><td>'+escape(s.variant)+'</td><td>'+s.available+'</td></tr>').join("")+'</tbody></table><small>Disponibilité du canal, pas inventaire physique. Vérifier avant réapprovisionnement.</small></section><section><h2>Agent synthèse IA</h2>'+(model.key&&model.model?'<form method="post" action="/brief"><input type="hidden" name="csrf" value="'+escape(e.INTELLIGENCE_FORM_SECRET)+'"><button>Générer une synthèse IA</button></form>':'<p>Modèle externe non configuré. Les agents stock et prévisions restent disponibles.</p>')+(warning?'<p role="alert">'+escape(warning)+'</p>':'')+(brief?'<pre>'+escape(brief)+'</pre>':'')+'<small>Aucune action automatique, aucune donnée personnelle transmise. Validation humaine nécessaire.</small></section></main></html>';
 }
 let busy=false;
-const server=http.createServer(async(req,res)=>{
+const server=http.createServer(boundedHandler(async(req,res)=>{
  if(!safeEqual(req.headers.authorization,auth))return send(res,401,"Authentication required","text/plain",{"WWW-Authenticate":'Basic realm="Zain Intelligence"'});
  const u=new URL(req.url,"http://localhost"),brief=req.method==="POST"&&u.pathname==="/brief";
  if(!brief&&!(req.method==="GET"&&u.pathname==="/"))return send(res,404,"Not found");
@@ -36,6 +37,9 @@ const server=http.createServer(async(req,res)=>{
   return send(res,200,render(report,summary,warning),"text/html; charset=utf-8");
  }catch{return send(res,503,"Données indisponibles. Vérifiez la connexion Saleor.");}
  finally{busy=false;}
-});
+},{limit:16,service:"intelligence",log:e.OPS_REQUEST_LOG==="1"}));
 server.requestTimeout=30000;server.headersTimeout=10000;
+server.keepAliveTimeout=5000;
+server.maxHeadersCount=64;
+server.setTimeout(30000);
 server.listen(Number(e.INTELLIGENCE_PORT||8789),"127.0.0.1",()=>console.log("Zain Intelligence listening on localhost"));

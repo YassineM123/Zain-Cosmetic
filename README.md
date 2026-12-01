@@ -33,6 +33,10 @@ Optional standalone staff inbox for Meta messaging, CRM contacts, Saleor order h
 
 Guided catalogue recommendations and a protected staff intelligence dashboard for read-only stock alerts, demand forecasts and optional model-generated summaries. See [setup and acceptance](intelligence/README.md).
 
+## Optimization & Industrialization — Phase 6
+
+See [operational hardening, backup/recovery and commercial deployment checklist](ops/README.md). Existing services and database schema are preserved.
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

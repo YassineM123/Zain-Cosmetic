@@ -5,10 +5,12 @@ const endpoint = env.VITE_SALEOR_API_URL || "http://localhost:8000/graphql/";
 export class CommerceError extends Error {}
 export async function graphql(query, variables = {}, signal) {
   let response, data;
+  const timeout = AbortSignal.timeout(15000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
     response = await fetch(endpoint, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, variables }), signal,
+      body: JSON.stringify({ query, variables }), signal: requestSignal,
       credentials: "omit",
     });
     if (!response.ok) throw new Error("HTTP error");
@@ -85,11 +87,12 @@ export async function loadCatalog(request = graphql, signal) {
     }
   }`;
   const products = [], cursors = new Set();
-  let after = null;
+  let after = null, pages = 0;
   do {
+    if (++pages > 250) throw new CommerceError("Le catalogue dépasse la limite de chargement.");
     const data = await request(query, { channel, after }, signal);
     const page = data.products;
-    if (!page?.edges || !page.pageInfo) throw new CommerceError("Le catalogue est indisponible.");
+    if (!Array.isArray(page?.edges) || !page.pageInfo) throw new CommerceError("Le catalogue est indisponible.");
     for (const edge of page.edges) {
       const product = normalizeProduct(edge.node);
       if (product) products.push(product);
@@ -118,9 +121,10 @@ export function cartLine(product, variant) {
 }
 
 export function reconcileCart(entries, products) {
-  const lines = new Map();
+  const lines = new Map(), bySlug = new Map();
+  for (const product of products) if (!bySlug.has(product.slug)) bySlug.set(product.slug, product);
   for (const entry of entries) {
-    const product = products.find(p => p.slug === entry.slug);
+    const product = bySlug.get(entry.slug);
     if (!product) continue;
     const variant = product.variants.find(v => v.id === entry.variantId)
       || (!entry.variantId && product.variants.length === 1 ? product.variants[0] : null);

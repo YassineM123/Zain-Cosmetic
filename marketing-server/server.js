@@ -1,4 +1,5 @@
 import http from "node:http";
+import {boundedHandler} from "../ops/http.js";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {equalSecret,sha256,dateRange,purchaseEvent,summarize,loadMeta,loadOrders,saleor,orderQuery,sendPurchase} from "./lib.js";
@@ -46,7 +47,7 @@ async function webhook(req,res){
    return send(res,200,"Acknowledged");
  }finally{pending.delete(key);}
 }
-const server=http.createServer(async(req,res)=>{
+const server=http.createServer(boundedHandler(async(req,res)=>{
  try{
  const url=new URL(req.url,"http://localhost");
  if(req.method==="POST"&&url.pathname==="/webhooks/saleor")return await webhook(req,res);
@@ -58,6 +59,9 @@ const server=http.createServer(async(req,res)=>{
  try{range=dateRange(range.from,range.to);const [campaigns,orders]=await Promise.all([loadMeta(config,range),loadOrders(config,range)]);return send(res,200,dashboard(range,summarize(campaigns,orders),null),"text/html; charset=utf-8");}
  catch{return send(res,503,dashboard(range,[],"Données indisponibles. Vérifiez les dates, les accès et la devise TND."),"text/html; charset=utf-8");}
  }catch{if(!res.headersSent)send(res,503,"Request failed; retry later");else res.end();}
-});
+},{limit:16,service:"marketing-server",log:e.OPS_REQUEST_LOG==="1"}));
 server.requestTimeout=15000;server.headersTimeout=10000;
+server.keepAliveTimeout=5000;
+server.maxHeadersCount=64;
+server.setTimeout(30000);
 server.listen(Number(e.MARKETING_PORT||8787),"127.0.0.1",()=>console.log("Marketing dashboard listening on localhost"));

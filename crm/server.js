@@ -1,4 +1,5 @@
 import http from "node:http";
+import {boundedHandler} from "../ops/http.js";
 import {mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {openStore,parseMessages,verifyWebhook,safeEqual,stages,channels,mayReply,newAction,sendReply,catalog,history,createDraft} from "./lib.js";
@@ -19,7 +20,7 @@ const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Re
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}
 async function raw(req,limit){let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)throw new Error("Body too large");chunks.push(chunk);}return Buffer.concat(chunks);}
 const redirect=(res,id)=>send(res,303,"","text/plain",{Location:"/?id="+id});
-const server=http.createServer(async(req,res)=>{
+const server=http.createServer(boundedHandler(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://localhost");
   if(u.pathname==="/webhooks/meta"){
@@ -67,6 +68,9 @@ const server=http.createServer(async(req,res)=>{
    store.finish(id,key,kind,reference,body);return redirect(res,id);
   }catch{store.uncertain(id,key);return send(res,502,"External result uncertain. Check Meta or Saleor before submitting again. Return to the CRM to inspect the action.");}
  }catch{if(!res.headersSent)send(res,400,"Request could not be processed");else res.end();}
-});
+},{limit:16,service:"crm",log:e.OPS_REQUEST_LOG==="1"}));
 server.requestTimeout=30000;server.headersTimeout=10000;
+server.keepAliveTimeout=5000;
+server.maxHeadersCount=64;
+server.setTimeout(30000);
 server.listen(Number(e.CRM_PORT||8788),"127.0.0.1",()=>console.log("Zain CRM listening on localhost"));
