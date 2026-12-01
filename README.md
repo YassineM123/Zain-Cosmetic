@@ -49,6 +49,10 @@ Confirmed shipments, signed carrier updates, optional paid-order booking bridge,
 
 Persistent reviewed sales and ads missions, optional campaign pause and catalogue-grounded conversational recommendations. See [Agentic AI setup and acceptance](agentic/README.md).
 
+## Unified Dashboard — Phase 10
+
+Private Zain Business Suite portal, common navigation, individual module permissions, operational overview and staff action audit. See [setup and acceptance](unified/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

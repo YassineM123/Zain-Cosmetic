@@ -42,3 +42,7 @@ logistics/state/
 
 # Agent mission state
 agentic/state/
+
+# Unified staff credentials and audit
+unified/staff.json
+unified/state/

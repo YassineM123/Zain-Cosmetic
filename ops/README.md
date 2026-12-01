@@ -30,3 +30,5 @@ Phase 7: if the customer service is enabled, freeze its writes and include BACKU
 Phase 8: freeze logistics writes and carrier webhooks during backup; set BACKUP_LOGISTICS_DB to logistics/state/logistics.sqlite if enabled. Restore with service stopped and no old WAL/SHM files. Reconcile external carrier/Meta actions before enabling webhook traffic.
 
 Phase 9: stop the agent service, reconcile executing/uncertain missions, set BACKUP_AGENT_DB to agentic/state/missions.sqlite if enabled. Restore in isolated staging with CRM snapshot and outbound writes disabled.
+
+Phase 10: stop unified portal before backup, include BACKUP_UNIFIED_DB pointing to unified/state/audit.sqlite; staff hash configuration and upstream secrets are provisioned separately. Restrict direct access to module staff endpoints; verify role permissions and audit after staging restore.
