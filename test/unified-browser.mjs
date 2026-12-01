@@ -27,7 +27,7 @@ try{
  await page.getByRole("heading",{name:"CRM test"}).waitFor();
  await page.getByLabel("Réponse").fill("Test");
  await page.getByRole("button",{name:"Envoyer"}).click();
- await page.waitForURL("**/modules/crm/?id=1");
+ await page.waitForURL(url=>url.pathname==="/modules/crm/"&&url.searchParams.get("id")==="1");
  assert.equal(calls,1);
  await page.getByRole("navigation").getByRole("link",{name:"Journal d’audit"}).click();
  await page.getByRole("heading",{name:"Journal d’audit"}).waitFor();

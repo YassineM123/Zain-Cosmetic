@@ -5,7 +5,7 @@ import {pathToFileURL} from "node:url";
 import {boundedHandler} from "../ops/http.js";
 import {modules,parseUsers,authenticate,routeModule,safeLocation,rewriteModuleHtml,overview,openAudit} from "./core.js";
 import {nav,home,auditPage} from "./view.js";
-const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}
 async function body(req){const chunks=[];let n=0;for await(const chunk of req){n+=chunk.length;if(n>32768)throw Error("Request too large");chunks.push(chunk);}return Buffer.concat(chunks);}
 async function responseText(response){
