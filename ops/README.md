@@ -32,3 +32,5 @@ Phase 8: freeze logistics writes and carrier webhooks during backup; set BACKUP_
 Phase 9: stop the agent service, reconcile executing/uncertain missions, set BACKUP_AGENT_DB to agentic/state/missions.sqlite if enabled. Restore in isolated staging with CRM snapshot and outbound writes disabled.
 
 Phase 10: stop unified portal before backup, include BACKUP_UNIFIED_DB pointing to unified/state/audit.sqlite; staff hash configuration and upstream secrets are provisioned separately. Restrict direct access to module staff endpoints; verify role permissions and audit after staging restore.
+
+Phase 12: stop SaaS registry before snapshot of registry.sqlite using snapshotCrm or approved SQLite backup. Keep encrypted registry backup separate from tenant backups. Managed portals fail closed during registry maintenance. Restore in isolated staging and reconcile subscription state before exposing entitlement endpoint.

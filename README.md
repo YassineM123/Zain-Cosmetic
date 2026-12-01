@@ -57,6 +57,10 @@ Private Zain Business Suite portal, common navigation, individual module permiss
 
 Dynamic period comparison, documented cost coverage, marketing and logistics analytics, separate RFM/forecast/replenishment page. See [definitions and setup](analytics/README.md).
 
+## SaaS Control Plane — Phase 12
+
+Central tenant registry, manual subscription plans, per-instance entitlement checks and isolated deployment onboarding. See [setup and boundaries](saas/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

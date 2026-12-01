@@ -22,3 +22,5 @@ Read-only SQLite counts from existing CRM, support, logistics and mission databa
 npm test and npm run build; CI tests gateway allowlist, per-user rights, origin/CSRF forwarding, navigation, audit and unavailable states, plus previous storefront browser/schema suite. In staging verify each real upstream, separate Saleor login and roles, execute a test action via gateway, verify audit, proxy form redirects, TLS/ingress restrictions and backup restoration. No live infrastructure/credentials or production actions used during code validation.
 
 Phase 11: grant explicit bi and/or ds permissions (all aggregate commerce data, including cost metrics for BI). Read analytics/README.md for definitions and cost ledger. These permissions are independent of module rights; grant only to authorized analysts.
+
+Phase 12: managed subscription mode checks central entitlement on each authenticated portal request. Staff rights intersect plan rights. Configure all three SAAS_* variables. See saas/README.md. Standalone mode remains unchanged.

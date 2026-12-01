@@ -46,3 +46,6 @@ agentic/state/
 # Unified staff credentials and audit
 unified/staff.json
 unified/state/
+
+# SaaS registry state
+saas/state/

@@ -26,6 +26,7 @@ jobs:
       - run: node --check logistics/server.js
       - run: node --check agentic/server.js
       - run: node --check unified/server.js
+      - run: node --check saas/server.js
       - name: Validate local Docker configuration
         working-directory: saleor-backend
         run: |

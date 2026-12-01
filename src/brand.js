@@ -1,8 +1,4 @@
-export const brand = {
-  name: "Zain Cosmetic",
-  tagline: "Votre beaute, votre signature.",
-  description:
-    "Decouvrez Zain Cosmetic : parfums, soins, maquillage et produits beaute selectionnes en Tunisie.",
-  instagram: "https://www.instagram.com/zain_cosmetic7/",
-  facebook: "https://www.facebook.com/p/Zain-Cosmetic-61556159926852/",
-};
+const env=import.meta.env||{};
+const value=(key,fallback)=>typeof env[key]==="string"&&env[key].trim()?env[key].trim():fallback;
+function social(key,fallback){const raw=value(key,fallback);try{const u=new URL(raw);return u.protocol==="https:"&&!u.username&&!u.password?u.href:undefined;}catch{return undefined;}}
+export const brand={name:value("VITE_BRAND_NAME","Zain Cosmetic"),wordmark:value("VITE_BRAND_WORDMARK","ZAIN"),subtitle:value("VITE_BRAND_SUBTITLE","COSMETIC"),tagline:value("VITE_BRAND_TAGLINE","Votre beauté, votre signature"),description:value("VITE_BRAND_DESCRIPTION","Zain Cosmetic — parfums, soins et maquillage sélectionnés en Tunisie."),instagram:social("VITE_BRAND_INSTAGRAM","https://www.instagram.com/zain_cosmetic7/"),facebook:social("VITE_BRAND_FACEBOOK","https://www.facebook.com/p/Zain-Cosmetic-61556159926852/")};

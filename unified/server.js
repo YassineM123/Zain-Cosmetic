@@ -7,6 +7,7 @@ import {modules,parseUsers,authenticate,routeModule,safeLocation,rewriteModuleHt
 import {nav,home,auditPage} from "./view.js";
 import {ranges,buildBI,buildDS} from "../analytics/metrics.js";
 import {biView,dsView} from "../analytics/view.js";
+import {entitlement,restrictUser} from "../saas/core.js";
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}
 async function body(req){const chunks=[];let n=0;for await(const chunk of req){n+=chunk.length;if(n>32768)throw Error("Request too large");chunks.push(chunk);}return Buffer.concat(chunks);}
@@ -22,8 +23,9 @@ export function handler(config,request=fetch){
  return boundedHandler(async(req,res)=>{
   const now=Date.now();if(now-windowStart>=60000){windowStart=now;failures=0;}
   if(failures>=60)return send(res,429,"Too many failed sign-ins","text/plain",{"Retry-After":"60"});
-  const user=authenticate(req.headers.authorization,config.users);
+  let user=authenticate(req.headers.authorization,config.users);
   if(!user){if(req.headers.authorization)failures++;return send(res,401,"Authentication required","text/plain",{"WWW-Authenticate":'Basic realm="Zain Business Suite"'});}
+  if(config.subscription){try{user=restrictUser(user,await entitlement(config.subscription,request));}catch{return send(res,503,"Subscription verification unavailable");}if(!user)return send(res,403,"Subscription inactive");}
   if(typeof req.url!=="string"||!req.url.startsWith("/")||req.url.startsWith("//")||req.url.length>4096||/[\\\r\n]/.test(req.url))return send(res,400,"Invalid request");
   const u=new URL(req.url,"http://localhost");
   // Disallow encoded or dot-segment aliases for privileged paths.
@@ -86,7 +88,10 @@ async function start(){
  const marketing={...saleor,version:e.META_API_VERSION,account:e.META_AD_ACCOUNT_ID,metaToken:e.META_MARKETING_TOKEN};
  if(marketing.metaToken&&(!/^v\d+\.\d+$/.test(marketing.version||"")||!/^\d{5,25}$/.test(marketing.account||"")))throw Error("Invalid Meta configuration");
  const paths=Object.fromEntries(Object.entries({crm:e.UNIFIED_CRM_DB,customer:e.UNIFIED_CUSTOMER_DB,logistics:e.UNIFIED_LOGISTICS_DB,agentic:e.UNIFIED_AGENT_DB}).map(([key,value])=>[key,value?resolve(value):null]));
- const config={origin,users,upstreams,paths,saleor,marketing,costFile:e.BI_COST_FILE?resolve(e.BI_COST_FILE):null,saleorDashboard:safeExternal(e.SALEOR_DASHBOARD_URL),audit:openAudit(resolve(dir,"audit.sqlite"))};
+ const managed=[e.SAAS_REGISTRY_URL,e.SAAS_TENANT,e.SAAS_INSTANCE_TOKEN];
+ if(managed.some(Boolean)&&!managed.every(Boolean))throw Error("Incomplete SaaS configuration");
+ const subscription=managed.every(Boolean)?{url:e.SAAS_REGISTRY_URL,tenant:e.SAAS_TENANT,token:e.SAAS_INSTANCE_TOKEN,portal:origin}:null;
+ const config={origin,users,upstreams,paths,saleor,marketing,subscription,costFile:e.BI_COST_FILE?resolve(e.BI_COST_FILE):null,saleorDashboard:safeExternal(e.SALEOR_DASHBOARD_URL),audit:openAudit(resolve(dir,"audit.sqlite"))};
  const server=http.createServer(handler(config));server.requestTimeout=30000;server.headersTimeout=10000;server.setTimeout(45000);server.listen(serverPort,"127.0.0.1",()=>console.log("Zain Business Suite listening on localhost"));
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)await start();
