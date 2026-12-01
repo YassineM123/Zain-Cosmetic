@@ -7,9 +7,10 @@ import {ordersQuery,orderQuery} from "../marketing-server/lib.js";
 import {draftQuery,catalogQuery,historyQuery} from "../crm/lib.js";
 import {demandQuery,inventoryQuery} from "../intelligence/agents.js";
 import {accountQueries} from "../src/customer.js";
+import {queries as logisticsQueries} from "../logistics/lib.js";
 
 const schema = buildSchema(await readFile(process.argv[2], "utf8"));
-for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,...Object.values(accountQueries),`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
+for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,...Object.values(accountQueries),...Object.values(logisticsQueries),`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
 const origin = "http://127.0.0.1:4173";
 let browser;
@@ -88,6 +89,13 @@ try {
   await page.getByLabel("Mot de passe",{exact:true}).fill("password123");
   await page.getByRole("button",{name:"Se connecter",exact:true}).click();
   await page.getByText("Numéro de suivi : TN-123").waitFor();
+  await page.route("**/logistics-api/details",route=>route.fulfill({status:200,json:{shipments:[{carrier:"Test transporteur",tracking:"TN-123",state:"in_transit"}],returns:[]}}));
+  await page.getByRole("button",{name:"Voir le suivi et les retours"}).click();
+  await page.getByText("Test transporteur · TN-123 · En transit").waitFor();
+  await page.route("**/logistics-api/return",route=>route.fulfill({status:200,json:{shipments:[],returns:[{id:"ret-test",state:"requested"}]}}));
+  await page.getByLabel("Motif du retour").fill("Produit abîmé");
+  await page.getByRole("button",{name:"Demander un retour"}).click();
+  await page.getByText("ret-test · Demandé").waitFor();
   assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}).includes("test-token")),false);
   await page.getByRole("button",{name:"Se déconnecter"}).click();
   await page.getByRole("heading",{name:"Connexion",exact:true}).waitFor();

@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: false,
-    proxy: {"/customer-api": "http://127.0.0.1:8790"},
+    proxy: {"/customer-api": "http://127.0.0.1:8790", "/logistics-api": "http://127.0.0.1:8791"},
   },
 });

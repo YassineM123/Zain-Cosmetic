@@ -26,3 +26,5 @@ One deployment per shop: isolated Saleor database, media/cache, domains, app tok
 - Release only after business owner signs off on provider approvals, consent withdrawal, staff identity, backup drill, monitoring and deployment isolation. Existing phase limitations are documented in each module README.
 
 Phase 7: if the customer service is enabled, freeze its writes and include BACKUP_CUSTOMER_DB pointing to customer-service/state/customer.sqlite. Restore that SQLite snapshot with the service stopped, in isolated staging, with no old WAL/SHM files.
+
+Phase 8: freeze logistics writes and carrier webhooks during backup; set BACKUP_LOGISTICS_DB to logistics/state/logistics.sqlite if enabled. Restore with service stopped and no old WAL/SHM files. Reconcile external carrier/Meta actions before enabling webhook traffic.

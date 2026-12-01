@@ -41,6 +41,10 @@ See [operational hardening, backup/recovery and commercial deployment checklist]
 
 Customer accounts and order history use Saleor authentication, with local favorites and a separate support/consent service. See [customer setup and acceptance](customer-service/README.md).
 
+## Smart Logistics — Phase 8
+
+Confirmed shipments, signed carrier updates, optional paid-order booking bridge, consent-based WhatsApp utility notifications and return requests. See [logistics setup and acceptance](logistics/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

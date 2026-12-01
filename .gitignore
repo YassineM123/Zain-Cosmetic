@@ -36,3 +36,6 @@ crm/state/
 
 # Customer support and consent data
 customer-service/state/
+
+# Logistics state
+logistics/state/

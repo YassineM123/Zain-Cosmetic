@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import {login,register,recover,finishAccount,customerOrders,sendCustomerForm} from "./customer.js";
 import {brand} from "./brand";
 import "./customer.css";
+import LogisticsDetails from "./LogisticsDetails.jsx";
 const money=m=>m?.currency==="TND"&&Number.isFinite(m.amount)?m.amount.toLocaleString("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3})+" TND":"Montant indisponible";
 const labels={UNCONFIRMED:"En attente de confirmation",UNFULFILLED:"À préparer",PARTIALLY_FULFILLED:"Partiellement expédiée",FULFILLED:"Expédiée",CANCELED:"Annulée",PARTIALLY_RETURNED:"Partiellement retournée",RETURNED:"Retournée",EXPIRED:"Expirée"};
 export function AccountPage({session,setSession,go,initialMode="login",link}){
@@ -22,7 +23,7 @@ export function AccountPage({session,setSession,go,initialMode="login",link}){
  return <main className="page customer-page"><section className="page-hero"><p className="eyebrow">Zain Cosmetic</p><h1>Mon compte</h1></section>
  {session?<section className="customer-panel"><h2>Bonjour {session.user.firstName||session.user.email}</h2><p>{session.user.email}</p><button className="text-button" onClick={()=>{controller.current?.abort();setSession(null);setRows([]);setPage(null);select("login");}}>Se déconnecter</button><h2>Mes commandes</h2>
  {error?<div role="alert">{error} <button onClick={()=>setReload(x=>x+1)}>Actualiser</button></div>:!page?<p role="status">Chargement…</p>:!rows.length?<p>Aucune commande liée à ce compte.</p>:null}
- {rows.map(o=><article className="customer-order" key={o.id}><h3>Commande #{o.number}</h3><p>{new Date(o.created).toLocaleDateString("fr-TN")} · {labels[o.status]||o.status} · {o.isPaid?"Payée":"Non payée"} · {money(o.total?.gross)}</p><ul>{(o.lines||[]).map((l,i)=><li key={i}>{l.productName} — {l.variantName} × {l.quantity}</li>)}</ul>{(o.fulfillments||[]).filter(x=>x.trackingNumber&&x.status==="FULFILLED").map((x,i)=><p key={i}>Numéro de suivi : {x.trackingNumber}</p>)}</article>)}
+ {rows.map(o=><article className="customer-order" key={o.id}><h3>Commande #{o.number}</h3><p>{new Date(o.created).toLocaleDateString("fr-TN")} · {labels[o.status]||o.status} · {o.isPaid?"Payée":"Non payée"} · {money(o.total?.gross)}</p><ul>{(o.lines||[]).map((l,i)=><li key={i}>{l.productName} — {l.variantName} × {l.quantity}</li>)}</ul>{(o.fulfillments||[]).filter(x=>x.trackingNumber&&x.status==="FULFILLED").map((x,i)=><p key={i}>Numéro de suivi : {x.trackingNumber}</p>)}<LogisticsDetails session={session} order={o}/></article>)}
  {page?.hasNextPage&&<button disabled={busy} onClick={more}>Afficher plus de commandes</button>}
  <p>Les commandes invitées antérieures ne sont pas automatiquement associées. Pour une question, <button className="text-button" onClick={()=>go("/contact")}>contactez-nous</button>.</p>
  </section>:<section className="customer-panel"><h2>{({login:"Connexion",register:"Créer un compte",recover:"Mot de passe oublié",confirm:"Confirmer mon compte",reset:"Nouveau mot de passe"})[mode]}</h2>
