@@ -24,3 +24,5 @@ One deployment per shop: isolated Saleor database, media/cache, domains, app tok
 - Configure secrets outside Git, rotate on exposure, set consent/retention policy, run dependency/security review, confirm external integrations and monitor HTTP error rate/latency.
 - Staging acceptance: run `npm ci`, `npm test`, `npm run build`, browser/schema CI, test real COD checkout, actual Meta paid-order webhook and message reply, and read-only intelligence. Perform restore drill and measure p95 latency with representative catalogue and traffic. No load-test throughput or production SLA is claimed.
 - Release only after business owner signs off on provider approvals, consent withdrawal, staff identity, backup drill, monitoring and deployment isolation. Existing phase limitations are documented in each module README.
+
+Phase 7: if the customer service is enabled, freeze its writes and include BACKUP_CUSTOMER_DB pointing to customer-service/state/customer.sqlite. Restore that SQLite snapshot with the service stopped, in isolated staging, with no old WAL/SHM files.

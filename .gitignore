@@ -33,3 +33,6 @@ marketing-server/state/
 # Social CRM secrets and customer data
 crm/.env
 crm/state/
+
+# Customer support and consent data
+customer-service/state/

@@ -37,6 +37,10 @@ Guided catalogue recommendations and a protected staff intelligence dashboard fo
 
 See [operational hardening, backup/recovery and commercial deployment checklist](ops/README.md). Existing services and database schema are preserved.
 
+## Customer Experience — Phase 7
+
+Customer accounts and order history use Saleor authentication, with local favorites and a separate support/consent service. See [customer setup and acceptance](customer-service/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

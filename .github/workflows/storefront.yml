@@ -22,6 +22,7 @@ jobs:
       - run: node --check crm/server.js
       - run: node --check intelligence/server.js
       - run: node --check ops/backup.js
+      - run: node --check customer-service/server.js
       - name: Validate local Docker configuration
         working-directory: saleor-backend
         run: |

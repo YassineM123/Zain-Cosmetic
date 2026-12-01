@@ -6,9 +6,10 @@ import { buildSchema, parse, validate } from "graphql";
 import {ordersQuery,orderQuery} from "../marketing-server/lib.js";
 import {draftQuery,catalogQuery,historyQuery} from "../crm/lib.js";
 import {demandQuery,inventoryQuery} from "../intelligence/agents.js";
+import {accountQueries} from "../src/customer.js";
 
 const schema = buildSchema(await readFile(process.argv[2], "utf8"));
-for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
+for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,...Object.values(accountQueries),`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
 const origin = "http://127.0.0.1:4173";
 let browser;
@@ -52,6 +53,8 @@ try {
         case "StorefrontCatalog":
           if (unavailable) return route.fulfill({ status: 503, headers });
           data = { products: { pageInfo: { hasNextPage: false, endCursor: null }, edges: [{ node: product }] } }; break;
+        case "CustomerLogin": data={tokenCreate:{token:"test-token",user:{id:"customer",email:"buyer@example.test",firstName:"Test",lastName:"Client",isStaff:false},errors:[]}};break;
+        case "CustomerOrders": assert.equal(request.headers().authorization,"Bearer test-token");data={me:{id:"customer",email:"buyer@example.test",isStaff:false,orders:{pageInfo:{hasNextPage:false,endCursor:null},edges:[{node:{id:"old-order",number:"456",created:"2026-11-01T10:00:00Z",status:"FULFILLED",isPaid:true,total:{gross:money(25)},fulfillments:[{status:"FULFILLED",trackingNumber:"TN-123"}],lines:[{productName:"Crème",variantName:"50 ml",quantity:1}]}}]}}};break;
         case "CreateCheckout":
           checkoutCount++;
           assert.deepEqual(variables.input.lines, [{ variantId: "v2", quantity: 1 }]);
@@ -80,6 +83,26 @@ try {
       await route.fulfill({ status: 500, headers, json: { errors: [{ message: error.message }] } });
     }
   });
+  await page.goto(origin + "/account");
+  await page.getByLabel("Email",{exact:true}).fill("buyer@example.test");
+  await page.getByLabel("Mot de passe",{exact:true}).fill("password123");
+  await page.getByRole("button",{name:"Se connecter",exact:true}).click();
+  await page.getByText("Numéro de suivi : TN-123").waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem("test-token")),null);
+  await page.getByRole("button",{name:"Se déconnecter"}).click();
+  await page.getByRole("heading",{name:"Connexion",exact:true}).waitFor();
+  await page.goto(origin + "/shop/cream");
+  await page.getByRole("button",{name:"Ajouter aux favoris"}).click();
+  await page.goto(origin + "/favorites");
+  await page.getByRole("button",{name:"Retirer Crème de test"}).click();
+  await page.getByText("Aucun favori disponible.").waitFor();
+  await page.route("**/customer-api/contact",route=>route.fulfill({status:201,json:{ok:true,reference:"ref-test"}}));
+  await page.goto(origin + "/contact");
+  await page.getByLabel("Nom",{exact:true}).fill("Test");
+  await page.getByLabel("Email",{exact:true}).fill("buyer@example.test");
+  await page.getByLabel("Message",{exact:true}).fill("Message de test");
+  await page.getByRole("button",{name:"Envoyer le message"}).click();
+  await page.getByText("Demande enregistrée. Référence : ref-test").waitFor();
   await page.goto(origin + "/beauty-assistant");
   await page.getByRole("heading",{name:"Assistant beauté",exact:true}).waitFor();
   await page.getByLabel("Produit ou préférence").fill("creme");
@@ -176,7 +199,7 @@ try {
   await page.getByRole("button", { name: "Réessayer" }).click();
   await page.getByRole("heading", { name: "Crème de test", exact: true }).waitFor();
   assert.deepEqual(errors, []);
-  assert.deepEqual([...new Set(operations)], ["StorefrontCatalog", "CreateCheckout", "CalculateDelivery", "SelectDelivery", "CheckoutQuote", "CompleteCheckout"]);
+  assert.deepEqual([...new Set(operations)], ["StorefrontCatalog", "CustomerLogin", "CustomerOrders", "CreateCheckout", "CalculateDelivery", "SelectDelivery", "CheckoutQuote", "CompleteCheckout"]);
   console.log("PASS: mobile browser catalogue, variant, persisted cart, reviewed checkout, successful order response, API outage/retry and GraphQL schema contract (intercepted test responses).");
 } finally {
   try { await browser?.close(); } finally { preview.kill(); }

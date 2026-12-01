@@ -3,15 +3,15 @@ export const channel = env.VITE_SALEOR_CHANNEL || "default-channel";
 const endpoint = env.VITE_SALEOR_API_URL || "http://localhost:8000/graphql/";
 
 export class CommerceError extends Error {}
-export async function graphql(query, variables = {}, signal) {
+export async function graphql(query, variables = {}, signal, token) {
   let response, data;
   const timeout = AbortSignal.timeout(15000);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
     response = await fetch(endpoint, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json", ...(token ? {Authorization: "Bearer "+token} : {}) },
       body: JSON.stringify({ query, variables }), signal: requestSignal,
-      credentials: "omit",
+      credentials: "omit", redirect: "error",
     });
     if (!response.ok) throw new Error("HTTP error");
     data = await response.json();
