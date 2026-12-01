@@ -1,5 +1,5 @@
 import http from "node:http";
-import {mkdir} from "node:fs/promises";
+import {mkdir,lstat} from "node:fs/promises";
 import {resolve} from "node:path";
 import {safeEqual,openStore} from "../crm/lib.js";
 import {boundedHandler} from "../ops/http.js";
@@ -18,7 +18,8 @@ if((ads.metaToken||ads.writeToken)&&!/^\d{5,25}$/.test(ads.account||""))throw Er
 for(const key of ["whatsapp","messenger","instagram"])if(meta[key].token&&!/^\d{3,40}$/.test(meta[key].account||""))throw Error("Invalid channel account");
 const config={saleor,ai,meta},dir=resolve(e.AGENT_STATE_DIR||"agentic/state");await mkdir(dir,{recursive:true,mode:0o700});
 const store=openMissions(resolve(dir,"missions.sqlite"));
-const crm=e.AGENT_CRM_DB?openStore(resolve(e.AGENT_CRM_DB)):null;
+let crm=null;
+if(e.AGENT_CRM_DB){const path=resolve(e.AGENT_CRM_DB);if(!(await lstat(path)).isFile())throw Error("Existing CRM database required");crm=openStore(path);}
 const auth="Basic "+Buffer.from("admin:"+e.AGENT_ADMIN_PASSWORD).toString("base64");
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}

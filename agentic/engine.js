@@ -6,6 +6,7 @@ import {dateRange,loadMeta,loadOrders,summarize} from "../marketing-server/lib.j
 const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const validId=x=>typeof x==="string"&&/^\d{5,25}$/.test(x);
 const validText=(x,n)=>typeof x==="string"&&x.trim().length>0&&x.length<=n;
+const missionMaxAge=30*60*1000;
 export function openMissions(path){
  const db=new DatabaseSync(path);db.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON");
  db.exec(`
@@ -27,7 +28,7 @@ export function openMissions(path){
   propose(id,proposal){return move(id,"analyzing","review","Proposition enregistrée",proposal);},
   fail(id){return move(id,"analyzing","failed","Analyse indisponible");},
   reject(id){return move(id,"review","rejected","Refus humain");},
-  approve(id,expected,campaignId=null){const r=get(id);if(!r||hash(r.proposal)!==expected)throw Error("Proposal changed");if(r.kind==="ads"&&(!validId(campaignId)||!r.proposal.recommendations.some(x=>x.id===campaignId&&x.decision==="review")))throw Error("Select a reviewable campaign");return move(id,"review","approved","Validation humaine",{...r.proposal,...(r.kind==="ads"?{approvedCampaign:campaignId}:{})});},
+  approve(id,expected,campaignId=null){const r=get(id);if(!r||hash(r.proposal)!==expected||Date.now()-r.created>missionMaxAge)throw Error("Proposal changed or expired");if(r.kind==="ads"&&(!validId(campaignId)||!r.proposal.recommendations.some(x=>x.id===campaignId&&x.decision==="review")))throw Error("Select a reviewable campaign");return move(id,"review","approved","Validation humaine",{...r.proposal,...(r.kind==="ads"?{approvedCampaign:campaignId}:{})});},
   start(id){return move(id,"approved","executing","Exécution réservée");},
   finish(id,reference){return move(id,"executing","completed",String(reference).slice(0,250));},
   block(id){return move(id,"executing","blocked","Préconditions non satisfaites");},
@@ -71,8 +72,8 @@ export function cleanPreference(text){
 }
 export async function beautyTurn({question,budget=null},config,request=fetch){
  const safe=cleanPreference(question);
- const rows=candidates(await publicCatalog(config.saleor,request),safe,budget);
  if(/allerg|ecz[eé]ma|traiter|gu[eé]rir|maladie|grossesse|enceinte|rash|dermat|allergy|pregnan/i.test(safe))return {items:[],clarification:"support",source:"catalogue"};
+ const rows=candidates(await publicCatalog(config.saleor,request),safe,budget);
  const selection=await selectProducts(safe,rows,config.ai,request);
  return {...selection,items:selection.items.map(({id,slug,name,variant,price})=>({id,slug,name,variant,price}))};
 }
@@ -102,8 +103,9 @@ export async function executeSales(store,id,crm,config,request=fetch){
  const m=store.start(id),p=m.proposal;let reserved=false;
  try{
   if(m.kind!=="sales")throw Error("Wrong mission");
+  if(Date.now()-m.created>missionMaxAge)return store.block(id);
   const contact=crm.get(p.contactId);
-  if(!contact||!mayReply(contact)||conversationStamp(crm,p.contactId)!==p.stamp){store.block(id);return store.get(id);}
+  if(!contact||!mayReply(contact)||crm.messages(p.contactId).at(-1)?.direction!=="in"||conversationStamp(crm,p.contactId)!==p.stamp){store.block(id);return store.get(id);}
   if(p.items.length){
    const catalog=await publicCatalog(config.saleor,request);
    if(p.items.some(item=>!catalog.some(product=>product.slug===item.slug&&product.variants.some(v=>v.id===item.id&&v.limit>0&&v.price===item.price)))){store.block(id);return store.get(id);}
@@ -119,9 +121,10 @@ export async function executeSales(store,id,crm,config,request=fetch){
 export async function executeAds(store,id,config,request=fetch){
  const m=store.start(id),p=m.proposal,campaignId=p.approvedCampaign;let attempted=false;
  try{
-  if(m.kind!=="ads"||!config.allowPause||!config.writeToken||!validId(campaignId)||!p.recommendations.some(r=>r.id===campaignId&&r.decision==="review"))return store.block(id);
+  if(Date.now()-m.created>missionMaxAge||m.kind!=="ads"||!config.allowPause||!config.writeToken||!validId(campaignId)||!p.recommendations.some(r=>r.id===campaignId&&r.decision==="review"))return store.block(id);
   const root="https://graph.facebook.com/"+config.version+"/"+campaignId;
   const headers={Authorization:"Bearer "+config.writeToken};
+  // The human-approved pause is scoped to the account and campaign. Never change budget.
   const before=await request(root+"?fields=id,account_id,status",{headers,signal:AbortSignal.timeout(8000),redirect:"error"});
   if(!before.ok)return store.block(id);const data=await before.json();
   if(data.id!==campaignId||data.account_id!==config.account||data.status!=="ACTIVE")return store.block(id);
