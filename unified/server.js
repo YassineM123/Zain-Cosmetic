@@ -5,6 +5,8 @@ import {pathToFileURL} from "node:url";
 import {boundedHandler} from "../ops/http.js";
 import {modules,parseUsers,authenticate,routeModule,safeLocation,rewriteModuleHtml,overview,openAudit} from "./core.js";
 import {nav,home,auditPage} from "./view.js";
+import {ranges,buildBI,buildDS} from "../analytics/metrics.js";
+import {biView,dsView} from "../analytics/view.js";
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}
 async function body(req){const chunks=[];let n=0;for await(const chunk of req){n+=chunk.length;if(n>32768)throw Error("Request too large");chunks.push(chunk);}return Buffer.concat(chunks);}
@@ -28,6 +30,17 @@ export function handler(config,request=fetch){
   if(req.url.split("?")[0]!==u.pathname||u.pathname.includes("%"))return send(res,400,"Invalid path");
   if(req.method==="GET"&&u.pathname==="/")return send(res,200,home(user,await overview(user,config,request),config),"text/html; charset=utf-8");
   if(req.method==="GET"&&u.pathname==="/audit"){if(!user.permissions.has("audit"))return send(res,403,"Audit access denied");return send(res,200,auditPage(user,config.audit.recent(),config),"text/html; charset=utf-8");}
+  if(req.method==="GET"&&u.pathname==="/bi"){
+   if(!user.permissions.has("bi"))return send(res,403,"BI access denied");
+   let range;try{range=ranges(u.searchParams.get("from"),u.searchParams.get("to"),u.searchParams.get("compare")||"previous");}catch{return send(res,400,"Invalid comparison period");}
+   return send(res,200,biView(user,await buildBI(config,range,request),config),"text/html; charset=utf-8");
+  }
+  if(req.method==="GET"&&u.pathname==="/data-science"){
+   if(!user.permissions.has("ds"))return send(res,403,"Data Science access denied");
+   const lead=Number(u.searchParams.get("lead")??7),safety=Number(u.searchParams.get("safety")??3);
+   if(!Number.isSafeInteger(lead)||lead<1||lead>90||!Number.isSafeInteger(safety)||safety<0||safety>30)return send(res,400,"Invalid stock assumptions");
+   return send(res,200,dsView(user,await buildDS(config,lead,safety,request),config,lead,safety),"text/html; charset=utf-8");
+  }
   const route=routeModule(u.pathname,req.method);if(!route)return send(res,404,"Not found");
   const {key,target,spec}=route;if(!user.permissions.has(key))return send(res,403,"Module access denied");
   const upstream=config.upstreams[key];if(!upstream)return send(res,503,"Module non configuré");
@@ -73,7 +86,7 @@ async function start(){
  const marketing={...saleor,version:e.META_API_VERSION,account:e.META_AD_ACCOUNT_ID,metaToken:e.META_MARKETING_TOKEN};
  if(marketing.metaToken&&(!/^v\d+\.\d+$/.test(marketing.version||"")||!/^\d{5,25}$/.test(marketing.account||"")))throw Error("Invalid Meta configuration");
  const paths=Object.fromEntries(Object.entries({crm:e.UNIFIED_CRM_DB,customer:e.UNIFIED_CUSTOMER_DB,logistics:e.UNIFIED_LOGISTICS_DB,agentic:e.UNIFIED_AGENT_DB}).map(([key,value])=>[key,value?resolve(value):null]));
- const config={origin,users,upstreams,paths,saleor,marketing,saleorDashboard:safeExternal(e.SALEOR_DASHBOARD_URL),audit:openAudit(resolve(dir,"audit.sqlite"))};
+ const config={origin,users,upstreams,paths,saleor,marketing,costFile:e.BI_COST_FILE?resolve(e.BI_COST_FILE):null,saleorDashboard:safeExternal(e.SALEOR_DASHBOARD_URL),audit:openAudit(resolve(dir,"audit.sqlite"))};
  const server=http.createServer(handler(config));server.requestTimeout=30000;server.headersTimeout=10000;server.setTimeout(45000);server.listen(serverPort,"127.0.0.1",()=>console.log("Zain Business Suite listening on localhost"));
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)await start();

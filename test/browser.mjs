@@ -8,9 +8,10 @@ import {draftQuery,catalogQuery,historyQuery} from "../crm/lib.js";
 import {demandQuery,inventoryQuery} from "../intelligence/agents.js";
 import {accountQueries} from "../src/customer.js";
 import {queries as logisticsQueries} from "../logistics/lib.js";
+import {queries as analyticsQueries} from "../analytics/metrics.js";
 
 const schema = buildSchema(await readFile(process.argv[2], "utf8"));
-for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,...Object.values(accountQueries),...Object.values(logisticsQueries),`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
+for(const query of [ordersQuery,orderQuery,draftQuery,catalogQuery,historyQuery,demandQuery,inventoryQuery,...Object.values(accountQueries),...Object.values(logisticsQueries),...Object.values(analyticsQueries),`subscription { event { ... on OrderFullyPaid { __typename issuedAt order { id } } } }`])assert.deepEqual(validate(schema,parse(query)).map(e=>e.message),[], "Marketing GraphQL schema contract");
 const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "inherit" });
 const origin = "http://127.0.0.1:4173";
 let browser;

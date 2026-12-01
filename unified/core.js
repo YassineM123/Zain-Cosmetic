@@ -9,7 +9,7 @@ export const modules={
  logistics:{title:"Smart Logistics",port:8791,entry:"/logistics-admin",get:["/logistics-admin"],post:["/logistics-admin/action"],password:"LOGISTICS_ADMIN_PASSWORD"},
  agentic:{title:"Agentic AI",port:8792,entry:"/agent-admin",get:["/agent-admin"],post:["/agent-admin/action"],password:"AGENT_ADMIN_PASSWORD"}
 };
-export const permissions=["overview","commerce","audit",...Object.keys(modules)];
+export const permissions=["overview","commerce","audit","bi","ds",...Object.keys(modules)];
 export const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function parseUsers(raw){
  const rows=JSON.parse(raw);
