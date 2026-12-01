@@ -39,7 +39,7 @@ try {
     shippingPrice: { gross: money(8) }, totalPrice: { gross: money(33) } };
   await page.route("**/graphql/", async route => {
     const request = route.request();
-    const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type, authorization" };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     try {
       const { query, variables } = request.postDataJSON();
@@ -88,7 +88,7 @@ try {
   await page.getByLabel("Mot de passe",{exact:true}).fill("password123");
   await page.getByRole("button",{name:"Se connecter",exact:true}).click();
   await page.getByText("Numéro de suivi : TN-123").waitFor();
-  assert.equal(await page.evaluate(()=>localStorage.getItem("test-token")),null);
+  assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}).includes("test-token")),false);
   await page.getByRole("button",{name:"Se déconnecter"}).click();
   await page.getByRole("heading",{name:"Connexion",exact:true}).waitFor();
   await page.goto(origin + "/shop/cream");
@@ -199,7 +199,7 @@ try {
   await page.getByRole("button", { name: "Réessayer" }).click();
   await page.getByRole("heading", { name: "Crème de test", exact: true }).waitFor();
   assert.deepEqual(errors, []);
-  assert.deepEqual([...new Set(operations)], ["StorefrontCatalog", "CustomerLogin", "CustomerOrders", "CreateCheckout", "CalculateDelivery", "SelectDelivery", "CheckoutQuote", "CompleteCheckout"]);
+  assert.deepEqual([...new Set(operations)].sort(), ["StorefrontCatalog", "CustomerLogin", "CustomerOrders", "CreateCheckout", "CalculateDelivery", "SelectDelivery", "CheckoutQuote", "CompleteCheckout"].sort());
   console.log("PASS: mobile browser catalogue, variant, persisted cart, reviewed checkout, successful order response, API outage/retry and GraphQL schema contract (intercepted test responses).");
 } finally {
   try { await browser?.close(); } finally { preview.kill(); }

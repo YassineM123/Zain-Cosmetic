@@ -22,7 +22,7 @@ export function openCustomerStore(path){
  confirm(value,now=Date.now()){return validToken(value)&&db.prepare("UPDATE newsletter SET status='active',confirmed=?,confirm_hash=NULL WHERE status='pending' AND confirm_hash=? AND requested>=?").run(now,digest(value),now-86400000).changes===1;},
  unsubscribe(value){return validToken(value)&&db.prepare("UPDATE newsletter SET status='unsubscribed',confirm_hash=NULL WHERE unsubscribe_hash=? AND status!='unsubscribed'").run(digest(value)).changes===1;},
  activeCount(){return db.prepare("SELECT count(*) AS n FROM newsletter WHERE status='active'").get().n;},
- activeEmails(){return db.prepare("SELECT email,confirmed FROM newsletter WHERE status='active' ORDER BY confirmed").all();}
+ activeEmails(){return db.prepare("SELECT email,confirmed FROM newsletter WHERE status='active' ORDER BY confirmed DESC LIMIT 200").all();}
  };
 }
 export async function sendConfirmation(entry,config,request=fetch){
