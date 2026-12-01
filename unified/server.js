@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {boundedHandler} from "../ops/http.js";
 import {modules,parseUsers,authenticate,routeModule,safeLocation,rewriteModuleHtml,overview,openAudit} from "./core.js";
-import {nav,home} from "./view.js";
+import {nav,home,auditPage} from "./view.js";
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 function send(res,status,body,type="text/plain; charset=utf-8",extra={}){res.writeHead(status,{...headers,"Content-Type":type,...extra});res.end(body);}
 async function body(req){const chunks=[];let n=0;for await(const chunk of req){n+=chunk.length;if(n>32768)throw Error("Request too large");chunks.push(chunk);}return Buffer.concat(chunks);}
@@ -16,14 +16,18 @@ async function responseText(response){
  return Buffer.concat(chunks).toString("utf8");
 }
 export function handler(config,request=fetch){
+ let failures=0,windowStart=0;
  return boundedHandler(async(req,res)=>{
+  const now=Date.now();if(now-windowStart>=60000){windowStart=now;failures=0;}
+  if(failures>=60)return send(res,429,"Too many failed sign-ins","text/plain",{"Retry-After":"60"});
   const user=authenticate(req.headers.authorization,config.users);
-  if(!user)return send(res,401,"Authentication required","text/plain",{"WWW-Authenticate":'Basic realm="Zain Business Suite"'});
+  if(!user){if(req.headers.authorization)failures++;return send(res,401,"Authentication required","text/plain",{"WWW-Authenticate":'Basic realm="Zain Business Suite"'});}
   if(typeof req.url!=="string"||!req.url.startsWith("/")||req.url.startsWith("//")||req.url.length>4096||/[\\\r\n]/.test(req.url))return send(res,400,"Invalid request");
   const u=new URL(req.url,"http://localhost");
   // Disallow encoded or dot-segment aliases for privileged paths.
   if(req.url.split("?")[0]!==u.pathname||u.pathname.includes("%"))return send(res,400,"Invalid path");
   if(req.method==="GET"&&u.pathname==="/")return send(res,200,home(user,await overview(user,config,request),config),"text/html; charset=utf-8");
+  if(req.method==="GET"&&u.pathname==="/audit"){if(!user.permissions.has("audit"))return send(res,403,"Audit access denied");return send(res,200,auditPage(user,config.audit.recent(),config),"text/html; charset=utf-8");}
   const route=routeModule(u.pathname,req.method);if(!route)return send(res,404,"Not found");
   const {key,target,spec}=route;if(!user.permissions.has(key))return send(res,403,"Module access denied");
   const upstream=config.upstreams[key];if(!upstream)return send(res,503,"Module non configuré");

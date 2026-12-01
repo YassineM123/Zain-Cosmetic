@@ -41,3 +41,4 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/saleor/saleor/3.23/saleor/graphql/schema.graphql -o "$RUNNER_TEMP/saleor-schema.graphql"
           node test/browser.mjs "$RUNNER_TEMP/saleor-schema.graphql"
+          node test/unified-browser.mjs

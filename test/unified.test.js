@@ -24,6 +24,7 @@ test("gateway enforces authentication, permissions and origin; forwards exact fo
  const server=http.createServer(handler(config,mock));server.listen(0,"127.0.0.1");await once(server,"listening");const root="http://127.0.0.1:"+server.address().port;
  try{
   assert.equal((await fetch(root)).status,401);
+  assert.equal((await fetch(root+"/audit",{headers:{Authorization:auth}})).status,403);
   assert.equal((await fetch(root+"/modules/agentic/agent-admin",{headers:{Authorization:auth}})).status,403);
   assert.equal((await fetch(root+"/modules/crm/webhooks/meta",{method:"POST",headers:{Authorization:auth}})).status,404);
   const home=await (await fetch(root,{headers:{Authorization:auth}})).text();assert.match(home,/Vue générale/);assert.match(home,/Source non configurée/);assert.doesNotMatch(home,/href="\/modules\/agentic/);
