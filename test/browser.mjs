@@ -113,6 +113,11 @@ try {
   await page.getByText("Demande enregistrée. Référence : ref-test").waitFor();
   await page.goto(origin + "/beauty-assistant");
   await page.getByRole("heading",{name:"Assistant beauté",exact:true}).waitFor();
+  await page.route("**/agent-api/beauty",route=>route.fulfill({status:200,json:{items:[{id:"v1",slug:"cream",name:"Crème de test",variant:"50 ml",price:18.9}],source:"ai",clarification:null}}));
+  await page.getByLabel("Votre question").fill("Je cherche une crème");
+  await page.getByLabel("J’accepte que mes préférences produit soient traitées",{exact:false}).check();
+  await page.getByRole("button",{name:"Envoyer ma question"}).click();
+  await page.getByText("Voici une sélection issue du catalogue.",{exact:false}).waitFor();
   await page.getByLabel("Produit ou préférence").fill("creme");
   await page.getByLabel("Budget maximum (TND)").fill("20");
   await page.getByRole("button",{name:"Trouver mes produits"}).click();

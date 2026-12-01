@@ -90,6 +90,7 @@ async function createBackup(destination){
   if(process.env.BACKUP_CRM_DB)await snapshotCrm(resolve(process.env.BACKUP_CRM_DB),join(partial,"crm.sqlite"));
   if(process.env.BACKUP_CUSTOMER_DB)await snapshotCrm(resolve(process.env.BACKUP_CUSTOMER_DB),join(partial,"customer.sqlite"));
   if(process.env.BACKUP_LOGISTICS_DB)await snapshotCrm(resolve(process.env.BACKUP_LOGISTICS_DB),join(partial,"logistics.sqlite"));
+  if(process.env.BACKUP_AGENT_DB)await snapshotCrm(resolve(process.env.BACKUP_AGENT_DB),join(partial,"missions.sqlite"));
   if(process.env.BACKUP_MARKETING_STATE)await copyMarkers(resolve(process.env.BACKUP_MARKETING_STATE),join(partial,"marketing"));
   await writeManifest(partial);
   await verifyBackup(partial);

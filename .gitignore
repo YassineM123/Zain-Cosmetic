@@ -39,3 +39,6 @@ customer-service/state/
 
 # Logistics state
 logistics/state/
+
+# Agent mission state
+agentic/state/

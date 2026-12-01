@@ -1,6 +1,7 @@
 import React, {useMemo,useState} from "react";
 import {recommend} from "./intelligence.js";
 import "./beauty.css";
+import BeautyChat from "./BeautyChat.jsx";
 
 const money=n=>n.toLocaleString("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3})+" TND";
 export default function BeautyAssistant({products,catalog,go,retry,add,cart}){
@@ -24,5 +25,6 @@ export default function BeautyAssistant({products,catalog,go,retry,add,cart}){
    <div className="beauty-grid">{results.map(({product:p,variant:v})=><article key={p.slug}><img src={p.image} alt={p.name}/><h3>{p.name}</h3><p>{v.name} — {money(v.price)}</p><button className="text-button" onClick={()=>go("/shop/"+p.slug)}>Voir {p.name}</button><button className="dark-button" disabled={(cart.find(x=>x.variantId===v.id)?.qty||0)>=v.limit} onClick={()=>add(p,1,v.id)}>Ajouter ce format</button></article>)}</div>
    <small>Le prix et le stock définitifs sont vérifiés lors de la commande. Vérifiez les ingrédients et les conseils du fabricant.</small>
   </section>}
+  <BeautyChat products={products} add={add} go={go} cart={cart}/>
  </main>;
 }

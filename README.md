@@ -45,6 +45,10 @@ Customer accounts and order history use Saleor authentication, with local favori
 
 Confirmed shipments, signed carrier updates, optional paid-order booking bridge, consent-based WhatsApp utility notifications and return requests. See [logistics setup and acceptance](logistics/README.md).
 
+## Agentic AI — Phase 9
+
+Persistent reviewed sales and ads missions, optional campaign pause and catalogue-grounded conversational recommendations. See [Agentic AI setup and acceptance](agentic/README.md).
+
 ## Overview
 
 Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce platform. This repository extends Saleor's admin dashboard with customizations for cosmetics business operations.

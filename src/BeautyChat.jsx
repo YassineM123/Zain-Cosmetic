@@ -1,0 +1,14 @@
+import React,{useRef,useState} from "react";
+import {askBeauty} from "./agentic.js";
+const prompts={category:"Quel type de produit recherchez-vous ?",budget:"Quel est votre budget maximum ?",support:"Vérifiez les ingrédients et demandez conseil à un professionnel de santé si nécessaire."};
+export default function BeautyChat({products,add,go,cart}){
+ const [question,setQuestion]=useState(""),[budget,setBudget]=useState(""),[turns,setTurns]=useState([]),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");const lock=useRef(false);
+ async function submit(e){e.preventDefault();if(!consent||lock.current)return;lock.current=true;setBusy(true);setError("");
+  const text=question.trim();const context=[...turns.slice(-2).map(t=>t.question),text].join(" ; ").slice(-500);
+  try{const result=await askBeauty(context,budget===""?null:Number(budget));setTurns(t=>[...t.slice(-5),{question:text,result}]);setQuestion("");}catch(e){setError(e.message);}finally{lock.current=false;setBusy(false);}
+ }
+ return <section className="beauty-results" aria-label="Assistant conversationnel"><h2>Discuter avec l’assistant beauté</h2><p>Décrivez les produits souhaités, sans coordonnées, données personnelles ou informations médicales.</p>
+ {turns.map((t,i)=><article key={i}><p><strong>Vous :</strong> {t.question}</p><p><strong>Assistant ({t.result.source==="ai"?"IA":"catalogue"}) :</strong> {t.result.items.length?"Voici une sélection issue du catalogue.":prompts[t.result.clarification]||"Aucun produit correspondant."}</p>
+ {t.result.items.map(item=>{const p=products.find(x=>x.slug===item.slug),v=p?.variants.find(x=>x.id===item.id&&x.limit>0);return v?<div key={item.id}><p>{p.name} — {v.name} · {v.price.toFixed(3)} TND</p><button className="text-button" onClick={()=>go("/shop/"+p.slug)}>Voir le produit</button><button className="text-button" disabled={(cart.find(x=>x.variantId===v.id)?.qty||0)>=v.limit} onClick={()=>add(p,1,v.id)}>Ajouter ce produit</button></div>:<p key={item.id}>Produit momentanément indisponible.</p>;})}</article>)}
+ <form className="customer-form" onSubmit={submit}><label>Votre question<input value={question} required maxLength={300} onChange={e=>setQuestion(e.target.value)}/></label><label>Budget conversation (TND)<input type="number" min="0" step="0.001" value={budget} onChange={e=>setBudget(e.target.value)}/></label><label><input type="checkbox" checked={consent} onChange={e=>{setConsent(e.target.checked);if(!e.target.checked)setTurns([]);}} required/> J’accepte que mes préférences produit soient traitées par un modèle externe si configuré.</label><button className="dark-button" disabled={busy||!consent}>Envoyer ma question</button><button type="button" disabled={busy} onClick={()=>{setTurns([]);setQuestion("");setError("");}}>Nouvelle conversation</button></form>{error&&<p role="alert">{error}</p>}</section>;
+}
