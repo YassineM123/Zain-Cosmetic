@@ -26,6 +26,7 @@ test("carrier adapter sends real reference and idempotency key, never invents tr
  const shipment={id:"ref",carrier:"Carrier"},bridge={url:"https://carrier.example/book",token:"secret"};
  assert.equal(await bookShipment(order,fulfillment,shipment,bridge,async(url,opts)=>{assert.equal(opts.headers["Idempotency-Key"],"ref");const b=JSON.parse(opts.body);assert.equal(b.recipient.country,"TN");assert.equal(b.items[0].quantity,1);assert.equal("cod" in b,false);return response({reference:"ref",trackingNumber:"TRACK"});}),"TRACK");
  await assert.rejects(bookShipment(order,fulfillment,shipment,bridge,async()=>response({reference:"wrong",trackingNumber:"TRACK"})));
+ await assert.rejects(bookShipment({...order,isPaid:false},fulfillment,shipment,bridge,()=>assert.fail("unpaid booking attempted")));
 });
 test("Saleor tracking sync does not overwrite a different existing reference",async()=>{
  const s={order_id:"o1",fulfillment_id:"f1",tracking:"TRACK"};let calls=0;
@@ -47,5 +48,5 @@ test("return workflow is persisted and cannot skip receipt, public output redact
  const s=openLogistics(":memory:");try{const id=s.requestReturn("o1","Product damaged");assert.throws(()=>s.requestReturn("o1","Another reason"));assert.throws(()=>s.advanceReturn(id,"closed","too soon"));s.advanceReturn(id,"approved","Verified policy");s.advanceReturn(id,"received","Inspected parcel");s.advanceReturn(id,"closed","Saleor reference");const p=publicDetails(s,"o1");assert.equal(p.returns[0].state,"closed");assert.equal("reason" in p.returns[0],false);assert.deepEqual(publicDetails(s,"o2").returns,[]);}finally{s.close();}
 });
 test("customer logistics client uses bearer and rejects false acknowledgement",async()=>{
- const s={token:"customer"};const p=await logisticsRequest("return",s,"o1","Reason",async(url,opts)=>{assert.equal(url,"/logistics-api/return");assert.equal(opts.headers.Authorization,"Bearer customer");assert.equal(JSON.parse(opts.body).orderId,"o1");return response({shipments:[],returns:[]});});assert.deepEqual(p.returns,[]);await assert.rejects(logisticsRequest("details",s,"o1",null,async()=>response({ok:true})));
+ const s={token:"customer"};const p=await logisticsRequest("return",s,"o1","Reason",async(url,opts)=>{assert.equal(url,"/logistics-api/return");assert.equal(opts.headers.Authorization,"Bearer customer");assert.equal(JSON.parse(opts.body).orderId,"o1");return response({shipments:[],returns:[{id:"ret"}],returnId:"ret"});});assert.equal(p.returnId,"ret");await assert.rejects(logisticsRequest("details",s,"o1",null,async()=>response({ok:true})));
 });

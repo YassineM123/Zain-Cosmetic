@@ -38,7 +38,8 @@ const server=http.createServer(boundedHandler(async(req,res)=>{
    let owner;try{owner=await verifyOwner(saleor,input.orderId,token);}catch{return send(res,403,"Order unavailable");}
    if(path.endsWith("/return")){
     if(!["FULFILLED","PARTIALLY_FULFILLED","PARTIALLY_RETURNED"].includes(owner.status))return send(res,400,"Order not eligible for return");
-    store.requestReturn(input.orderId,input.reason);
+    const returnId=store.requestReturn(input.orderId,input.reason);
+    return json(res,201,{...publicDetails(store,input.orderId),returnId});
    }
    return json(res,200,publicDetails(store,input.orderId));
   }
@@ -59,7 +60,7 @@ const server=http.createServer(boundedHandler(async(req,res)=>{
    if(!name||name.length>80||store.byFulfillment(fulfillment.id))return send(res,409,"Shipment exists or carrier invalid");
    if(action==="book"&&(!carrier.url||!carrier.token||fulfillment.trackingNumber||!order.isPaid||form.get("approved")!=="yes"))return send(res,400,"Booking requires a paid order, no existing tracking, adapter and staff confirmation");
    const tracking=(form.get("tracking")||"").trim();
-   if(action==="register"&&(!tracking||tracking.length>150||fulfillment.trackingNumber&&fulfillment.trackingNumber!==tracking))return send(res,400,"Invalid or conflicting tracking");
+   if(action==="register"&&(form.get("approved")!=="yes"||!tracking||tracking.length>150||fulfillment.trackingNumber&&fulfillment.trackingNumber!==tracking))return send(res,400,"Invalid or conflicting tracking");
    const shipment=store.begin(orderId,fulfillment.id,name);
    try{
     const confirmed=action==="book"?await bookShipment(order,fulfillment,shipment,carrier):tracking;

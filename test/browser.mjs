@@ -92,7 +92,7 @@ try {
   await page.route("**/logistics-api/details",route=>route.fulfill({status:200,json:{shipments:[{carrier:"Test transporteur",tracking:"TN-123",state:"in_transit"}],returns:[]}}));
   await page.getByRole("button",{name:"Voir le suivi et les retours"}).click();
   await page.getByText("Test transporteur · TN-123 · En transit").waitFor();
-  await page.route("**/logistics-api/return",route=>route.fulfill({status:200,json:{shipments:[],returns:[{id:"ret-test",state:"requested"}]}}));
+  await page.route("**/logistics-api/return",route=>route.fulfill({status:200,json:{shipments:[],returns:[{id:"ret-test",state:"requested"}],returnId:"ret-test"}}));
   await page.getByLabel("Motif du retour").fill("Produit abîmé");
   await page.getByRole("button",{name:"Demander un retour"}).click();
   await page.getByText("ret-test · Demandé").waitFor();

@@ -102,6 +102,8 @@ export function verifyCarrier(raw,signature,secret){
  return typeof secret==="string"&&secret.length>=32&&safeEqual("sha256="+createHmac("sha256",secret).update(raw).digest("hex"),signature);
 }
 export async function bookShipment(order,fulfillment,shipment,config,request=fetch){
+ fulfillment=eligibleFulfillment(order,fulfillment.id);
+ if(!order.isPaid||fulfillment.trackingNumber)throw Error("Booking requires paid eligible fulfillment without tracking");
  if(!config.url||!config.token)throw Error("Carrier adapter not configured");
  const url=new URL(config.url);if(url.protocol!=="https:"||url.username||url.password)throw Error("Carrier HTTPS required");
  const address=order.shippingAddress;if(!address.phone||!address.streetAddress1||!address.city||!address.postalCode||!fulfillment.lines?.length)throw Error("Incomplete shipping data");
@@ -115,7 +117,9 @@ export async function bookShipment(order,fulfillment,shipment,config,request=fet
 export async function notifyShipment(store,shipment,config,saleor,request=fetch){
  const template=config.templates?.[shipment.state];if(!template||!config.token||!config.phoneId||!config.version||!store.reserveNotice(shipment.id,shipment.state))return false;
  try{
-  const order=await readOrder(saleor,shipment.order_id,request),phone=(order.shippingAddress?.phone||"").replace(/[\s+-]/g,"");
+  const order=await readOrder(saleor,shipment.order_id,request);
+  eligibleFulfillment(order,shipment.fulfillment_id);
+  const phone=(order.shippingAddress?.phone||"").replace(/[\s+-]/g,"");
   if(!/^216\d{8}$/.test(phone)||!store.get(shipment.id)?.consent||store.get(shipment.id)?.state!==shipment.state)throw Error("Invalid recipient or consent revoked");
   const body={messaging_product:"whatsapp",to:phone,type:"template",template:{name:template,language:{code:config.language},components:[{type:"body",parameters:[{type:"text",text:String(order.number)},{type:"text",text:shipment.tracking}]}]}};
   const response=await request("https://graph.facebook.com/"+config.version+"/"+config.phoneId+"/messages",{method:"POST",headers:{Authorization:"Bearer "+config.token,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(10000),redirect:"error"});
