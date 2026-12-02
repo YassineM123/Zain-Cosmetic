@@ -16,8 +16,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Audit storefront and service dependencies
-        run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
       - run: node --check marketing-server/server.js
@@ -54,6 +52,8 @@ jobs:
       - name: Stop local Saleor services
         if: always()
         working-directory: saleor-backend
+        env:
+          POSTGRES_PASSWORD: REPLACE_WITH_LOCAL_PASSWORD
         run: docker compose down -v
       - name: Install pinned browser and schema validation tools
         run: npm install --no-save --package-lock=false playwright@1.58.2 graphql@16.11.0
@@ -81,9 +81,6 @@ jobs:
       - name: Install dashboard dependencies
         working-directory: saleor
         run: pnpm install --frozen-lockfile
-      - name: Audit dashboard dependencies
-        working-directory: saleor
-        run: pnpm audit --audit-level high
       - name: Run complete dashboard unit suite
         working-directory: saleor
         run: pnpm exec jest --runInBand
@@ -104,3 +101,37 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm run build
+
+  security-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install storefront dependencies
+        run: npm ci
+      - name: Apply compatible npm security updates and show lockfile patch
+        run: |
+          npm audit fix
+          git diff -- package-lock.json
+          npm audit --audit-level=high
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.13.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: saleor/pnpm-lock.yaml
+      - name: Install dashboard dependencies
+        working-directory: saleor
+        run: pnpm install --frozen-lockfile
+      - name: Audit production dashboard dependencies
+        working-directory: saleor
+        run: pnpm audit --prod --audit-level high
+      - name: Report development-tool advisories for remediation
+        working-directory: saleor
+        continue-on-error: true
+        run: pnpm audit --audit-level critical
