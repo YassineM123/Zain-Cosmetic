@@ -80,7 +80,7 @@ jobs:
           cache-dependency-path: saleor/pnpm-lock.yaml
       - name: Refresh dashboard lockfile from patched dependency policy
         working-directory: saleor
-        run: pnpm install --lockfile-only
+        run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Install dashboard dependencies
         working-directory: saleor
         run: pnpm install --frozen-lockfile
@@ -132,7 +132,7 @@ jobs:
           cache-dependency-path: saleor/pnpm-lock.yaml
       - name: Refresh dashboard lockfile from patched dependency policy
         working-directory: saleor
-        run: pnpm install --lockfile-only
+        run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Install patched dashboard dependencies
         working-directory: saleor
         run: pnpm install --frozen-lockfile
