@@ -65,7 +65,7 @@ export const appExtensionManifestOptionsSchema = z
   );
 
 export const appExtensionManifestOptionsSchemaWithDefault =
-  appExtensionManifestOptionsSchema.default({
+  appExtensionManifestOptionsSchema.prefault({
     newTabTarget: {
       method: "GET",
     },
