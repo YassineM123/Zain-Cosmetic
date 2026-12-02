@@ -164,9 +164,11 @@ export async function prepareCheckout(cart, form, request = graphql) {
   if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || !/^\d{4}$/.test(form.postalCode) || !/^\+216\d{8}$/.test(form.phone) || !form.address.trim() || !form.governorate || !form.delegation) {
     throw new CommerceError("Renseignez votre nom complet, votre email et votre code postal.");
   }
+  // Saleor normalises TN addresses to name/street/postal code/city and drops area fields,
+  // so the governorate is kept on the second street line where staff and carriers see it.
   const address = {
     firstName, lastName, phone: form.phone, streetAddress1: form.address.trim(),
-    city: form.delegation, cityArea: form.governorate, countryArea: form.governorate,
+    streetAddress2: form.governorate, city: form.delegation,
     country: "TN", postalCode: form.postalCode,
   };
   const created = result(await request(`mutation CreateCheckout($input: CheckoutCreateInput!) {

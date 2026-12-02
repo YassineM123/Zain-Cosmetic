@@ -53,6 +53,14 @@ test("checkout sends actual selected variant, real address and email; calculates
  assert.equal(calls[0][1].input.email,form.email);assert.equal(calls[0][1].input.shippingAddress.postalCode,"2000");
  assert.match(calls[1][0],/deliveryOptionsCalculate/);assert.deepEqual(result,{id:"checkout",methods:[{id:"delivery",name:"Livraison",price:8}]});
 });
+test("checkout keeps the governorate in a field Saleor stores for Tunisia",async()=>{
+ // Saleor's TN address format only keeps name, street address, postal code and city; area fields are discarded.
+ let input;await prepareCheckout(cart,form,async(q,v)=>{input??=v.input;return input===v.input?{checkoutCreate:{checkout:{id:"checkout"},errors:[]}}:{deliveryOptionsCalculate:{deliveries:[{id:"d",shippingMethod:{active:true,name:"L",price:money(7)}}],errors:[]}};});
+ for(const address of [input.shippingAddress,input.billingAddress]){
+  assert.equal(address.city,"Le Bardo");assert.equal(address.streetAddress2,"Tunis");
+  assert.equal(address.cityArea,undefined);assert.equal(address.countryArea,undefined);
+ }
+});
 test("checkout rejects invalid quantities before requests",async()=>await assert.rejects(prepareCheckout([{...cart[0],qty:3}],form,()=>assert.fail("network called")),CommerceError));
 test("checkout stops on mutation errors",async()=>await assert.rejects(prepareCheckout(cart,form,async()=>({checkoutCreate:{errors:[{message:"Out of stock"}]}})),/Out of stock/));
 test("checkout stops if no delivery is active",async()=>{
