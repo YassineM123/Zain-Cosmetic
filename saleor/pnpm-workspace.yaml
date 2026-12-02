@@ -105,29 +105,22 @@ overrides:
   "lodash@<=4.17.23": ">=4.17.24"
   "dompurify@<3.2.4": ">=3.2.4"
   "glob@>=10.3.7 <=11.0.3": ">=11.1.0"
-  "js-yaml@>=4.0.0 <4.3.2": ">=4.3.2"
-  "js-yaml@>=3.0.0 <3.15.2": ">=3.15.2"
   "preact@>=10.28.0 <10.28.2": ">=10.28.2"
   "read-yaml-file@<2.0.0": "2.1.0"
   "tmp@<0.2.4": ">=0.2.4"
   "vite@>=6.0.0 <6.4.1": ">=6.4.1"
-  "ws@>=8.0.0 <8.23.0": ">=8.23.0"
   "rollup@>=4.0.0 <4.59.0": ">=4.59.0"
   "immutable@<3.8.3": ">=3.8.3"
   "@tootallnate/once@<3.0.1": ">=3.0.1"
-  "protobufjs@<=7.6.0": ">=7.6.1 < 8"
   "flatted@<=3.4.1": ">=3.4.2"
   # Critical: vitest browser mode RCE (CDP proxy / config overwrite) + XSS via
   # otelCarrier query param. Transitive via @storybook/addon-vitest.
-  # Pinned to exactly 4.1.8 (not >=) because @vitest/browser declares an exact
-  # `vitest` peer; a floating range jumps to 4.1.9 and desyncs from the 4.1.8
+  # Pinned to exactly 4.1.10 (not >=) because @vitest/browser declares an exact
+  # `vitest` peer; a floating range jumps to 4.1.11 and desyncs from the 4.1.10
   # vitest core (breaks the Snapshots export). Keep in lockstep with the
   # vitest / @vitest/* versions in package.json.
   # https://github.com/advisories/GHSA-4x5r-pxfx-6jf8
   "@vitest/browser": "4.1.10"
-  # Critical: shell-quote quote() does not escape newlines in object .op values.
-  # Transitive via @graphql-codegen/cli (build-time tooling).
-  "shell-quote@<1.11.0": ">=1.11.0"
 
 auditConfig:
   ignoreCves:

@@ -78,6 +78,9 @@ jobs:
           node-version: '24'
           cache: pnpm
           cache-dependency-path: saleor/pnpm-lock.yaml
+      - name: Refresh dashboard lockfile from patched dependency policy
+        working-directory: saleor
+        run: pnpm install --lockfile-only
       - name: Install dashboard dependencies
         working-directory: saleor
         run: pnpm install --frozen-lockfile
