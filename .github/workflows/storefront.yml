@@ -43,7 +43,7 @@ jobs:
           docker compose run --rm api python3 manage.py migrate
           docker compose up -d api
           for attempt in $(seq 1 60); do
-            if curl --fail --silent --show-error --max-time 5 -H 'Content-Type: application/json' --data '{\"query\":\"{ shop { name } }\"}' http://127.0.0.1:8000/graphql/ | grep -q '\"shop\"'; then
+            if curl --fail --silent --show-error --max-time 5 -H 'Content-Type: application/json' --data '{"query":"{ shop { name } }"}' http://127.0.0.1:8000/graphql/ | grep -q '"shop"'; then
               echo 'Saleor GraphQL smoke test passed'
               exit 0
             fi
