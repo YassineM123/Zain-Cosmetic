@@ -18,6 +18,11 @@ The GitHub Actions workflow now validates both independently versioned applicati
 - Lint-rule tests, TypeScript strict checks, non-mutating ESLint and Prettier checks.
 - Production Dashboard build, including generated GraphQL operations.
 
+## Performance and overload checks
+
+- The root test suite includes a 128-request localhost burst against the shared request guard. It verifies the configured eight-request concurrency ceiling, 503 back-pressure for excess requests, recovery after the burst, and reports p95 response latency.
+- This is a process-level overload-safety check, not a production capacity benchmark. Before launch, run a representative load test against the provisioned staging stack and record p95/p99 latency, error rate, CPU/memory, database connections and reverse-proxy rate-limit behavior.
+
 ## Scope and known data boundaries
 
 - Home analytics loads up to 2,000 orders and 1,000 customer records. The UI must retain its partial-data warnings when the cap is reached.
