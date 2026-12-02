@@ -1,3 +1,4 @@
+import { type Rule } from "@dashboard/discounts/models";
 import { PromotionTypeEnum } from "@dashboard/graphql";
 import { defineMessages, type IntlShape } from "react-intl";
 import * as z from "zod";
@@ -13,15 +14,14 @@ export const getValidationSchema = (intl: IntlShape) => {
   return z.object({
     type: z.enum([PromotionTypeEnum.CATALOGUE, PromotionTypeEnum.ORDER]),
     name: z.string().min(1, intl.formatMessage(validationMessages.nameRequired)),
-    description: z.string().optional(),
-    dates: z
-      .object({
-        endDate: z.string().optional(),
-        endTime: z.string().optional(),
-        hasEndDate: z.boolean().optional(),
-        startDate: z.string().optional(),
-        startTime: z.string().optional(),
-      })
+    description: z.string(),
+    dates: z.object({
+      endDate: z.string(),
+      endTime: z.string(),
+      hasEndDate: z.boolean(),
+      startDate: z.string(),
+      startTime: z.string(),
+    })
       .refine(
         data => {
           if (data.hasEndDate && data.endDate && !data.startDate) {
@@ -35,6 +35,6 @@ export const getValidationSchema = (intl: IntlShape) => {
           path: ["startDate"],
         },
       ),
-    rules: z.array(z.any()).optional(),
+    rules: z.array(z.custom<Rule>()),
   });
 };

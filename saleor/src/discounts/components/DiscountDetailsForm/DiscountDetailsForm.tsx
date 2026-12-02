@@ -47,7 +47,7 @@ interface DiscountDetailsFormProps {
 }
 
 const toFormData = (data: PromotionDetailsFragment | undefined | null): DiscoutFormData => ({
-  type: data?.type ?? PromotionTypeEnum.CATALOGUE,
+  type: data?.type === PromotionTypeEnum.ORDER ? PromotionTypeEnum.ORDER : PromotionTypeEnum.CATALOGUE,
   dates: {
     startDate: splitDateTime(data?.startDate ?? "").date,
     startTime: splitDateTime(data?.startDate ?? "").time,
@@ -71,7 +71,7 @@ export const DiscountDetailsForm = ({
 }: DiscountDetailsFormProps) => {
   const intl = useIntl();
   const baseline = useMemo(() => toFormData(data), [data]);
-  const methods = useForm<DiscoutFormData>({
+  const methods = useForm<DiscoutFormData, any, DiscoutFormData>({
     mode: "onBlur",
     values: baseline,
     resolver: zodResolver(getValidationSchema(intl)),

@@ -15,7 +15,7 @@ export enum DiscountTypeEnum {
 }
 
 export interface DiscoutFormData {
-  type: PromotionTypeEnum;
+  type: PromotionTypeEnum.CATALOGUE | PromotionTypeEnum.ORDER;
   name: string;
   description: string;
   dates: {

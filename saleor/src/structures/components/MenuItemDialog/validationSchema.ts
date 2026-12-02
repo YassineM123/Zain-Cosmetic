@@ -6,21 +6,18 @@ import { z } from "zod";
 export const getValidationSchema = (intl: IntlShape) => {
   return z
     .object({
+      id: z.string().optional(),
       name: z
-        .string({
-          required_error: intl.formatMessage(commonMessages.requiredField),
-        })
+        .string({ error: intl.formatMessage(commonMessages.requiredField) })
         .min(1, intl.formatMessage(commonMessages.requiredField)),
       linkType: z
-        .string({
-          required_error: intl.formatMessage(commonMessages.requiredField),
-          invalid_type_error: intl.formatMessage(commonMessages.requiredField),
-        })
-        .min(1, intl.formatMessage(commonMessages.requiredField)),
+        .enum(["category", "collection", "link", "page"])
+        .nullable()
+        .refine(value => value !== null, {
+          message: intl.formatMessage(commonMessages.requiredField),
+        }),
       linkValue: z
-        .string({
-          required_error: intl.formatMessage(commonMessages.requiredField),
-        })
+        .string({ error: intl.formatMessage(commonMessages.requiredField) })
         .min(1, intl.formatMessage(commonMessages.requiredField)),
     })
     .refine(

@@ -27,28 +27,27 @@ const validationMessages = defineMessages({
 const option = z.object({ label: z.string(), value: z.string() });
 const rewardValueRequired = (intl: IntlShape) =>
   z
-    .number({
-      required_error: intl.formatMessage(validationMessages.rewardValueRequired),
-      invalid_type_error: intl.formatMessage(validationMessages.rewardValueRequired),
-    })
+    .number({ error: intl.formatMessage(validationMessages.rewardValueRequired) })
     .gt(0, intl.formatMessage(validationMessages.rewardValueRequired));
 const getDefaultSchema = (intl: IntlShape) =>
   z.object({
-    id: z.string().optional(),
+    id: z.string(),
     description: z.string().nullable(),
     hasPredicateNestedConditions: z.boolean().optional(),
     name: z.string().min(1, intl.formatMessage(validationMessages.nameRequired)),
-    channel: z.object(
-      { label: z.string(), value: z.string() },
-      {
-        required_error: intl.formatMessage(validationMessages.channelRequired),
-        invalid_type_error: intl.formatMessage(validationMessages.channelRequired),
-      },
-    ),
+    channel: z
+      .object(
+        { label: z.string(), value: z.string() },
+        { error: intl.formatMessage(validationMessages.channelRequired) },
+      )
+      .nullable()
+      .refine(value => value !== null, {
+        message: intl.formatMessage(validationMessages.channelRequired),
+      }),
     conditions: z.array(
       z.object({
         id: z.string().nullable(),
-        type: z.string(),
+        type: z.enum(["is", "between", "lower", "greater"]),
         value: z
           .array(option)
           .or(z.string())
@@ -60,22 +59,22 @@ const getDefaultSchema = (intl: IntlShape) =>
 const getCatalogRewardValidation = (intl: IntlShape) =>
   z.object({
     rewardValue: rewardValueRequired(intl),
-    rewardValueType: z.string(),
+    rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(null),
-    rewardGifts: z.array(option).optional(),
+    rewardGifts: z.array(option),
   });
 const getOrderRewardSubtotalValidation = (intl: IntlShape) => {
   return z.object({
     rewardValue: rewardValueRequired(intl),
-    rewardValueType: z.string(),
+    rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(RewardTypeEnum.SUBTOTAL_DISCOUNT),
-    rewardGifts: z.array(option).optional(),
+    rewardGifts: z.array(option),
   });
 };
 const getOrderRewardGiftsValidation = (intl: IntlShape) =>
   z.object({
     rewardValue: z.null(),
-    rewardValueType: z.string(),
+    rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(RewardTypeEnum.GIFT),
     rewardGifts: z.array(option).nonempty({
       message: intl.formatMessage(validationMessages.rewardGiftRequired),

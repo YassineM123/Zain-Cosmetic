@@ -36,7 +36,7 @@ interface DiscountCreateFormProps {
 
 export const DiscountCreateForm = ({ children, onSubmit }: DiscountCreateFormProps) => {
   const intl = useIntl();
-  const methods = useForm<DiscoutFormData>({
+  const methods = useForm<DiscoutFormData, any, DiscoutFormData>({
     mode: "onBlur",
     values: initialFormValues,
     resolver: zodResolver(getValidationSchema(intl)),

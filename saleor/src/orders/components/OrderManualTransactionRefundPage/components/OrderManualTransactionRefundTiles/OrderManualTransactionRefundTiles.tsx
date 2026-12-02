@@ -7,7 +7,7 @@ import { FormattedMessage, useIntl } from "react-intl";
 
 import { messages } from "../../messages";
 import { isTransactionRefundable } from "../../utils";
-import { type ManualRefundForm } from "../OrderManualTransactionRefundForm/manualRefundValidationSchema";
+import { type ManualRefundFormInput } from "../OrderManualTransactionRefundForm/manualRefundValidationSchema";
 
 interface OrderManualTransactionRefundTilesProps {
   loading: boolean;
@@ -18,7 +18,7 @@ export const OrderManualTransactionRefundTiles = ({
   transactions,
   loading,
 }: OrderManualTransactionRefundTilesProps) => {
-  const { formState } = useFormContext<ManualRefundForm>();
+  const { formState } = useFormContext<ManualRefundFormInput>();
   const error = formState.errors.transationId;
   const intl = useIntl();
 

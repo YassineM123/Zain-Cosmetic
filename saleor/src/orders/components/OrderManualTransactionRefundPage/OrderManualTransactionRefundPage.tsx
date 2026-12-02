@@ -10,7 +10,7 @@ import Link from "@dashboard/components/Link";
 import { hasPermissions } from "@dashboard/components/RequirePermissions";
 import { PermissionEnum, type TransactionItemFragment } from "@dashboard/graphql";
 import { pageListUrl } from "@dashboard/modeling/urls";
-import { type ManualRefundForm } from "@dashboard/orders/components/OrderManualTransactionRefundPage/components/OrderManualTransactionRefundForm/manualRefundValidationSchema";
+import { type ManualRefundFormInput } from "@dashboard/orders/components/OrderManualTransactionRefundPage/components/OrderManualTransactionRefundForm/manualRefundValidationSchema";
 import { ModelsPicker } from "@dashboard/orders/components/OrderTransactionRefundPage/components/ModelsPicker/ModelsPicker";
 import { OrderTransactionReasonUi } from "@dashboard/orders/components/OrderTransactionRefundPage/components/OrderTransactionReason/RefundWithLinesOrderTransactionReason";
 import { refundReasonSelectHelperMessages } from "@dashboard/orders/messages";
@@ -35,7 +35,7 @@ interface OrderManualTransactionRefundProps {
 }
 
 const Reason = () => {
-  const { control } = useFormContext<ManualRefundForm>();
+  const { control } = useFormContext<ManualRefundFormInput>();
   const { field } = useController({ name: "reason", control });
 
   return (
@@ -52,7 +52,7 @@ const ModelsPickerManualTransaction = (props: {
   referenceModelTypeId: string;
   disabled: boolean;
 }) => {
-  const { control } = useFormContext<ManualRefundForm>();
+  const { control } = useFormContext<ManualRefundFormInput>();
   const { field } = useController({ name: "reasonReferenceId", control });
   const intl = useIntl();
 

@@ -3,7 +3,7 @@ import { Controller, useFormContext } from "react-hook-form";
 import { FormattedMessage } from "react-intl";
 
 import { messages } from "../../messages";
-import { type ManualRefundForm } from "../OrderManualTransactionRefundForm/manualRefundValidationSchema";
+import { type ManualRefundFormInput } from "../OrderManualTransactionRefundForm/manualRefundValidationSchema";
 
 interface OrderManualTransactionRefundAmountProps {
   currency: string;
@@ -12,7 +12,7 @@ interface OrderManualTransactionRefundAmountProps {
 export const OrderManualTransactionRefundAmount = ({
   currency,
 }: OrderManualTransactionRefundAmountProps) => {
-  const { control } = useFormContext<ManualRefundForm>();
+  const { control } = useFormContext<ManualRefundFormInput>();
 
   return (
     <Box>

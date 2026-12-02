@@ -34,7 +34,7 @@ export const RuleFormModal = ({
   const intl = useIntl();
   const isSubmittingRef = useRef(false);
   const { discountType } = useDiscountRulesContext();
-  const methods = useForm<Rule>({
+  const methods = useForm<Rule, any, Rule>({
     mode: "onBlur",
     resolver: zodResolver(getValidationSchema(intl)),
     values: initialFormValues || getDefaultValue(discountType),

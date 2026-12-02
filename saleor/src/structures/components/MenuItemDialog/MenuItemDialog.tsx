@@ -51,7 +51,7 @@ export const MenuItemDialog = ({
   const isSubmittingRef = useRef(false);
 
   const { handleSubmit, control, watch, formState, setValue, reset, clearErrors } =
-    useForm<MenuItemDialogFormData>({
+    useForm<MenuItemDialogFormData, any, MenuItemDialogFormData>({
       defaultValues: defaultInitial,
       resolver: zodResolver(getValidationSchema(intl)),
     });

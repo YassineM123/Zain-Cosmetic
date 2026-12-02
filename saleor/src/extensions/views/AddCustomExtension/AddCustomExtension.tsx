@@ -27,7 +27,7 @@ import { getNoPermissionsObject } from "./utils";
 const createFormSchema = (intl: IntlShape) => {
   return z.object({
     appName: z.string().min(1, { message: intl.formatMessage(messages.missingAppNameError) }),
-    permissions: z.record(z.boolean()),
+    permissions: z.record(z.string(), z.boolean()),
   });
 };
 

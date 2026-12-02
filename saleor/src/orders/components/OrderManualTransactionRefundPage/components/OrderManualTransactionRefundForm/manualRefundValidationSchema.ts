@@ -10,9 +10,17 @@ export const getValidationSchema = (intl: IntlShape, transactions: TransactionIt
       transationId: z.string().min(1, {
         message: intl.formatMessage(validationMessages.transactionIdRequired),
       }),
-      amount: z.coerce.number().positive({
-        message: intl.formatMessage(validationMessages.amountRequired),
-      }),
+      amount: z
+        .union([z.string(), z.number()])
+        .transform(value => Number(value))
+        .refine(Number.isFinite, {
+          message: intl.formatMessage(validationMessages.amountRequired),
+        })
+        .pipe(
+          z.number().positive({
+            message: intl.formatMessage(validationMessages.amountRequired),
+          }),
+        ),
       reason: z.string(),
       reasonReferenceId: z.string(),
     })
@@ -34,4 +42,5 @@ export const getValidationSchema = (intl: IntlShape, transactions: TransactionIt
       },
     );
 
-export type ManualRefundForm = z.infer<ReturnType<typeof getValidationSchema>>;
+export type ManualRefundFormInput = z.input<ReturnType<typeof getValidationSchema>>;
+export type ManualRefundForm = z.output<ReturnType<typeof getValidationSchema>>;

@@ -18,7 +18,7 @@ import { type ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useIntl } from "react-intl";
 
-import { getValidationSchema, type ManualRefundForm } from "./manualRefundValidationSchema";
+import { getValidationSchema, type ManualRefundForm, type ManualRefundFormInput } from "./manualRefundValidationSchema";
 
 interface OrderManualTransactionRefundFormProps {
   children: ReactNode;
@@ -39,7 +39,7 @@ export const OrderManualTransactionRefundForm = ({
   const navigate = useNavigator();
   const notify = useNotifier();
 
-  const methods = useForm<ManualRefundForm>({
+  const methods = useForm<ManualRefundFormInput, any, ManualRefundForm>({
     mode: "onBlur",
     values: initialValues,
     resolver: zodResolver(getValidationSchema(intl, transactions)),
