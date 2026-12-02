@@ -2,9 +2,9 @@ import { z } from "zod";
 
 import { AppExtensionViews } from "./app-extension-manifest-views";
 
-const httpMethodSchema = z
-  .enum(["GET", "POST"], { message: "Method must be either GET or POST" })
-  .default("GET");
+const httpMethodSchema = z.enum(["GET", "POST"], {
+  message: "Method must be either GET or POST",
+});
 
 const newTabTargetOptionsSchema = z.object({
   method: httpMethodSchema.optional().nullable(),
