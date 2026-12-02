@@ -80,6 +80,23 @@ export const ProductInsightsCard = ({
     availableChannels.find(entry => entry.id === channelId) ?? appChannel ?? availableChannels[0];
   const currency = channel?.currencyCode ?? "USD";
   const formatters = useMemo(() => createAnalyticsFormatters(locale, currency), [locale, currency]);
+  const channelFractionDigits = useMemo(
+    () =>
+      Object.fromEntries(
+        availableChannels.map(entry => [entry.id, getCurrencyDecimalPoints(entry.currencyCode)]),
+      ),
+    [availableChannels],
+  );
+  const channelFormatters = useMemo(
+    () =>
+      new Map(
+        availableChannels.map(entry => [
+          entry.id,
+          createAnalyticsFormatters(locale, entry.currencyCode),
+        ]),
+      ),
+    [availableChannels, locale],
+  );
 
   const insights = useMemo(
     () =>
@@ -90,6 +107,7 @@ export const ProductInsightsCard = ({
             channelId: channel.id,
             window: data.window,
             fractionDigits: getCurrencyDecimalPoints(currency),
+            channelFractionDigits,
           })
         : null,
     [data, channel, productId, currency],
@@ -218,7 +236,7 @@ export const ProductInsightsCard = ({
                     <Box display="flex" justifyContent="space-between" gap={2}>
                       <Text size={2}>{channelName(entry.channelId)}</Text>
                       <Text size={2} fontWeight="medium" className={styles.tabular}>
-                        {`${formatters.money(entry.revenue)} ${channelCurrency(entry.channelId)}`}
+                        {`${(channelFormatters.get(entry.channelId) ?? formatters).money(entry.revenue)} ${channelCurrency(entry.channelId)}`}
                       </Text>
                     </Box>
                     <Box className={styles.track}>

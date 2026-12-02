@@ -37,7 +37,14 @@ const order = (overrides: Partial<InsightsOrder> = {}): InsightsOrder => ({
 });
 
 const compute = (orders: InsightsOrder[]): ProductInsights =>
-  computeProductInsights({ orders, productId: PRODUCT, channelId: TND, window, fractionDigits: 3 });
+  computeProductInsights({
+    orders,
+    productId: PRODUCT,
+    channelId: TND,
+    window,
+    fractionDigits: 3,
+    channelFractionDigits: { [TND]: 3, [EUR]: 2 },
+  });
 
 describe("computeProductInsights", () => {
   it("sums the product's lines of placed orders of the selected channel", () => {
@@ -77,6 +84,21 @@ describe("computeProductInsights", () => {
     ]);
     expect(insights.current.orders).toBe(1);
     expect(insights.unitsByVariant).toEqual({ VmFyaWFudDox: 5 });
+  });
+
+  it("rounds each channel's revenue using that channel's currency precision", () => {
+    // Arrange
+    const orders = [
+      order({ channelId: TND, lines: [line({ totalNet: 10.126 })] }),
+      order({ channelId: EUR, lines: [line({ totalNet: 10.126 })] }),
+    ];
+
+    // Act
+    const insights = compute(orders);
+
+    // Assert
+    expect(insights.byChannel.find(entry => entry.channelId === TND)?.revenue).toBe(10.126);
+    expect(insights.byChannel.find(entry => entry.channelId === EUR)?.revenue).toBe(10.13);
   });
 
   it("counts buyers with an earlier order of anything as returning", () => {

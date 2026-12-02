@@ -81,12 +81,15 @@ export const computeProductInsights = ({
   channelId,
   window,
   fractionDigits,
+  channelFractionDigits = {},
 }: {
   orders: InsightsOrder[];
   productId: string;
   channelId: string;
   window: AnalyticsWindow;
   fractionDigits: number;
+  /** Currency precision for each channel; defaults to the selected channel precision. */
+  channelFractionDigits?: Record<string, number>;
 }): ProductInsights => {
   const placed = orders
     .filter(isPlacedOrder)
@@ -117,7 +120,8 @@ export const computeProductInsights = ({
         ...EMPTY_SALES,
       };
 
-      byChannel.set(order.channelId, { ...channel, ...addSales(channel, lines, fractionDigits) });
+      const channelDigits = channelFractionDigits[order.channelId] ?? fractionDigits;
+      byChannel.set(order.channelId, { ...channel, ...addSales(channel, lines, channelDigits) });
       lines.forEach(line => {
         if (line.variantId) {
           unitsByVariant[line.variantId] = (unitsByVariant[line.variantId] ?? 0) + line.quantity;
