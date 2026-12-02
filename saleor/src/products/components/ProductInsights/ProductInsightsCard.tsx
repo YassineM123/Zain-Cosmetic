@@ -93,7 +93,7 @@ export const ProductInsightsCard = ({
         availableChannels.map(entry => [
           entry.id,
           createAnalyticsFormatters(locale, entry.currencyCode),
-        ]),
+        ] as const),
       ),
     [availableChannels, locale],
   );
@@ -110,7 +110,7 @@ export const ProductInsightsCard = ({
             channelFractionDigits,
           })
         : null,
-    [data, channel, productId, currency],
+    [data, channel, productId, currency, channelFractionDigits],
   );
   const velocity = useMemo(
     () =>

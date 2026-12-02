@@ -20,6 +20,7 @@ const useProductInsightsMock = useProductInsights as jest.Mock;
 
 const PRODUCT = "UHJvZHVjdDox";
 const channel = { id: "Q2hhbm5lbDox", name: "Tunisie", slug: "tn", currencyCode: "TND" };
+const euroChannel = { id: "Q2hhbm5lbDoy", name: "Europe", slug: "eu", currencyCode: "EUR" };
 
 const data = (): ProductInsightsData => {
   const window = getAnalyticsWindow("30d", new Date());
@@ -38,6 +39,13 @@ const data = (): ProductInsightsData => {
         customerKey: "email:amira@example.com",
         lines: [{ variantId: "VmFyaWFudDox", productId: PRODUCT, quantity: 3, totalNet: 45 }],
       },
+      {
+        created: new Date().toISOString(),
+        status: OrderStatus.UNFULFILLED,
+        channelId: euroChannel.id,
+        customerKey: "email:amira@example.com",
+        lines: [{ variantId: "VmFyaWFudDox", productId: PRODUCT, quantity: 1, totalNet: 10.126 }],
+      },
     ],
   };
 };
@@ -55,7 +63,7 @@ const givenUser = (permissions: PermissionEnum[]): void => {
 describe("ProductInsightsCard", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    useAppChannelMock.mockReturnValue({ channel, availableChannels: [channel] });
+    useAppChannelMock.mockReturnValue({ channel, availableChannels: [channel, euroChannel] });
     useProductInsightsMock.mockReturnValue({ data: data(), loading: false, error: false });
   });
 
@@ -71,6 +79,7 @@ describe("ProductInsightsCard", () => {
     expect(screen.getByTestId("product-insights-units")).toHaveTextContent("3");
     expect(screen.getByTestId("product-insights-buyers")).toHaveTextContent("100% new (1)");
     expect(screen.getByTestId("product-insights-variant")).toHaveTextContent("50 ml");
+    expect(screen.getByTestId("product-insights-channels")).toHaveTextContent("10.13 EUR");
   });
 
   it("stays hidden and requests nothing for staff who cannot read orders", () => {
