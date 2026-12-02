@@ -3,22 +3,21 @@ import isUrl from "is-url";
 import { type IntlShape } from "react-intl";
 import { z } from "zod";
 
+import { type MenuItemType } from "./types";
+
 export const getValidationSchema = (intl: IntlShape) => {
+  const requiredMessage = intl.formatMessage(commonMessages.requiredField);
+  const linkTypeSchema: z.ZodType<MenuItemType | null> = z
+    .enum(["category", "collection", "link", "page"])
+    .nullable()
+    .refine(value => value !== null, { message: requiredMessage });
+
   return z
     .object({
       id: z.string().optional(),
-      name: z
-        .string({ error: intl.formatMessage(commonMessages.requiredField) })
-        .min(1, intl.formatMessage(commonMessages.requiredField)),
-      linkType: z
-        .enum(["category", "collection", "link", "page"])
-        .nullable()
-        .refine(value => value !== null, {
-          message: intl.formatMessage(commonMessages.requiredField),
-        }),
-      linkValue: z
-        .string({ error: intl.formatMessage(commonMessages.requiredField) })
-        .min(1, intl.formatMessage(commonMessages.requiredField)),
+      name: z.string({ error: requiredMessage }).min(1, requiredMessage),
+      linkType: linkTypeSchema,
+      linkValue: z.string({ error: requiredMessage }).min(1, requiredMessage),
     })
     .refine(
       data => {
