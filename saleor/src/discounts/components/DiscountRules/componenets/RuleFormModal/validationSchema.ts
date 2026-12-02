@@ -57,22 +57,21 @@ const getDefaultSchema = (intl: IntlShape) =>
     ),
   });
 const getCatalogRewardValidation = (intl: IntlShape) =>
-  z.object({
+  getDefaultSchema(intl).extend({
     rewardValue: rewardValueRequired(intl),
     rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(null),
     rewardGifts: z.array(option),
   });
-const getOrderRewardSubtotalValidation = (intl: IntlShape) => {
-  return z.object({
+const getOrderRewardSubtotalValidation = (intl: IntlShape) =>
+  getDefaultSchema(intl).extend({
     rewardValue: rewardValueRequired(intl),
     rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(RewardTypeEnum.SUBTOTAL_DISCOUNT),
     rewardGifts: z.array(option),
   });
-};
 const getOrderRewardGiftsValidation = (intl: IntlShape) =>
-  z.object({
+  getDefaultSchema(intl).extend({
     rewardValue: z.null(),
     rewardValueType: z.enum(RewardValueTypeEnum),
     rewardType: z.literal(RewardTypeEnum.GIFT),
@@ -88,7 +87,7 @@ export const getValidationSchema = (intl: IntlShape) => {
     getOrderRewardGiftsValidation(intl),
   ]);
 
-  return z.intersection(schemaCond, getDefaultSchema(intl)).refine(
+  return schemaCond.refine(
     ({ rewardValue, rewardValueType, channel }) => {
       if (
         channel &&
