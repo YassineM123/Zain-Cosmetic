@@ -104,6 +104,8 @@ jobs:
 
   security-audit:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -125,13 +127,22 @@ jobs:
           node-version: '24'
           cache: pnpm
           cache-dependency-path: saleor/pnpm-lock.yaml
-      - name: Install dashboard dependencies
+      - name: Refresh dashboard lockfile from patched dependency policy
+        working-directory: saleor
+        run: pnpm install --lockfile-only
+      - name: Install patched dashboard dependencies
         working-directory: saleor
         run: pnpm install --frozen-lockfile
-      - name: Audit production dashboard dependencies
+      - name: Audit all dashboard dependencies
         working-directory: saleor
-        run: pnpm audit --prod --audit-level high
-      - name: Report development-tool advisories for remediation
-        working-directory: saleor
-        continue-on-error: true
-        run: pnpm audit --audit-level critical
+        run: pnpm audit --audit-level high
+      - name: Commit audited lockfile updates
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[security-refresh]')
+        run: |
+          git add package-lock.json saleor/pnpm-lock.yaml
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(deps): commit patched npm and pnpm lockfiles"
+            git push
+          fi

@@ -43,3 +43,5 @@ The central SaaS registry is a control plane, not an automatic infrastructure pr
 A successful CI workflow establishes code-level and local integration validation. Production launch remains blocked until the manual acceptance gates above are evidenced by the business owner and infrastructure operator. Do not describe local Compose or the SaaS registry alone as a production multi-tenant deployment.
 
 - Product Insights applies the correct minor-unit precision per channel when comparing channels with different currencies; each channel's revenue is formatted using its own currency.
+
+The dependency audit is a blocking release gate for high and critical advisories in both the root Node application and the Saleor Dashboard. Security updates must be reflected in committed lockfiles and retested on the resulting main commit.
