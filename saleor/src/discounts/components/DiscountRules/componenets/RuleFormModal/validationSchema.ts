@@ -1,4 +1,5 @@
 import { RewardTypeEnum, RewardValueTypeEnum } from "@dashboard/graphql";
+import { type Rule } from "@dashboard/discounts/models";
 import { defineMessages, type IntlShape } from "react-intl";
 import * as z from "zod";
 
@@ -80,7 +81,7 @@ const getOrderRewardGiftsValidation = (intl: IntlShape) =>
     }),
   });
 
-export const getValidationSchema = (intl: IntlShape) => {
+export const getValidationSchema = (intl: IntlShape): z.ZodType<Rule, Rule> => {
   const schemaCond = z.discriminatedUnion("rewardType", [
     getCatalogRewardValidation(intl),
     getOrderRewardSubtotalValidation(intl),
@@ -103,5 +104,5 @@ export const getValidationSchema = (intl: IntlShape) => {
       message: intl.formatMessage(validationMessages.rewardValueMustBeLessThan100),
       path: ["rewardValue"],
     },
-  );
+  ) as z.ZodType<Rule, Rule>;
 };
