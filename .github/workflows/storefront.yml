@@ -140,7 +140,7 @@ jobs:
         working-directory: saleor
         run: pnpm audit --audit-level high
       - name: Commit audited lockfile updates
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[security-refresh]')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
           git add package-lock.json saleor/pnpm-lock.yaml
           if ! git diff --cached --quiet; then
