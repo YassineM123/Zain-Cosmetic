@@ -4,10 +4,12 @@ import { testIntlInstance } from "@test/intl";
 import { getValidationSchema } from "./validationSchema";
 
 const buildRule = (overrides: Record<string, unknown> = {}) => ({
+  id: "",
   name: "Rule name",
   description: null,
   channel: { label: "Default channel", value: "channel-id" },
   conditions: [],
+  rewardGifts: [],
   rewardType: null,
   rewardValueType: RewardValueTypeEnum.FIXED,
   rewardValue: 10,
