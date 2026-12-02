@@ -45,3 +45,5 @@ A successful CI workflow establishes code-level and local integration validation
 - Product Insights applies the correct minor-unit precision per channel when comparing channels with different currencies; each channel's revenue is formatted using its own currency.
 
 The dependency audit is a blocking release gate for high and critical advisories in both the root Node application and the Saleor Dashboard. Security updates must be reflected in committed lockfiles and retested on the resulting main commit.
+
+The Dashboard retains its 21-day package maturity policy. Only the exact patched versions of `cross-spawn`, `source-map-js` and `ws` are exempted because the audit confirms that the security fixes are newer than the maturity window. No vulnerability IDs are suppressed by pnpm audit configuration.
