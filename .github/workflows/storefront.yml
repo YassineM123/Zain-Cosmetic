@@ -106,6 +106,7 @@ jobs:
         run: pnpm run build
 
   security-audit:
+    needs: [storefront, saleor-dashboard]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
