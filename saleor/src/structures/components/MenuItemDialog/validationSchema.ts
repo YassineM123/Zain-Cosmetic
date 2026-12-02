@@ -3,14 +3,18 @@ import isUrl from "is-url";
 import { type IntlShape } from "react-intl";
 import { z } from "zod";
 
-import { type MenuItemType } from "./types";
+import { type MenuItemDialogFormData, type MenuItemType } from "./types";
 
-export const getValidationSchema = (intl: IntlShape) => {
+export const getValidationSchema = (intl: IntlShape): z.ZodType<MenuItemDialogFormData, MenuItemDialogFormData> => {
   const requiredMessage = intl.formatMessage(commonMessages.requiredField);
-  const linkTypeSchema: z.ZodType<MenuItemType | null> = z
+  const linkTypeSchema: z.ZodType<MenuItemType | null, MenuItemType | null> = z
     .enum(["category", "collection", "link", "page"])
     .nullable()
-    .refine(value => value !== null, { message: requiredMessage });
+    .superRefine((value, context) => {
+      if (value === null) {
+        context.addIssue({ code: "custom", message: requiredMessage });
+      }
+    });
 
   return z
     .object({
@@ -31,5 +35,5 @@ export const getValidationSchema = (intl: IntlShape) => {
           description: "Invalid url value",
         }),
       },
-    );
+    ) as z.ZodType<MenuItemDialogFormData, MenuItemDialogFormData>;
 };
