@@ -6,6 +6,7 @@ import {join} from "node:path";
 import {DatabaseSync} from "node:sqlite";
 import http from "node:http";
 import {once} from "node:events";
+import {performance} from "node:perf_hooks";
 import {boundedHandler} from "../ops/http.js";
 import {snapshotCrm,writeManifest,verifyBackup} from "../ops/backup.js";
 import {loadCatalog,reconcileCart} from "../src/commerce.js";
@@ -21,6 +22,50 @@ test("overload protection returns 503 then recovers without invoking excess hand
   release();assert.equal(await (await first).text(),"OK");
   assert.equal(await (await fetch(url)).text(),"OK");
  }finally{release();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});
+test("128-request burst respects the concurrency cap and recovers",async()=>{
+ const total=128,limit=8;
+ let active=0,peak=0,received=0,release;
+ const gate=new Promise(resolve=>release=resolve);
+ const server=http.createServer(boundedHandler(async(req,res)=>{
+  active++;peak=Math.max(peak,active);
+  await gate;
+  active--;
+  res.end("OK");
+ },{limit}));
+ server.prependListener("request",()=>{received++;if(received===total)release();});
+ server.listen(0,"127.0.0.1");await once(server,"listening");
+ const agent=new http.Agent({keepAlive:false,maxSockets:total});
+ const call=()=>new Promise((resolve,reject)=>{
+  const started=performance.now();
+  const req=http.get("http://127.0.0.1:"+server.address().port,{agent},res=>{
+   const status=res.statusCode;res.resume();
+   res.on("end",()=>resolve({status,elapsed:performance.now()-started}));
+  });
+  req.on("error",reject);
+ });
+ let fallback;
+ try{
+  fallback=setTimeout(release,5000);
+  const started=performance.now();
+  const results=await Promise.all(Array.from({length:total},call));
+  clearTimeout(fallback);
+  const elapsed=performance.now()-started;
+  const accepted=results.filter(r=>r.status===200);
+  const overloaded=results.filter(r=>r.status===503);
+  const latencies=results.map(r=>r.elapsed).sort((a,b)=>a-b);
+  const p95=latencies[Math.ceil(latencies.length*.95)-1];
+  assert.equal(received,total);
+  assert.equal(accepted.length,limit);
+  assert.equal(overloaded.length,total-limit);
+  assert.equal(peak,limit);
+  assert.ok(p95<5000,"burst p95 exceeded 5 seconds: "+p95.toFixed(1)+"ms");
+  console.log("LOAD: "+total+" requests; "+limit+" accepted; "+overloaded.length+" shed; p95 "+p95.toFixed(1)+"ms; total "+elapsed.toFixed(1)+"ms");
+  assert.equal((await call()).status,200,"service did not recover after burst");
+ }finally{
+  clearTimeout(fallback);release();agent.destroy();server.closeAllConnections();
+  await new Promise(r=>server.close(r));
+ }
 });
 test("handler errors do not leak secrets and release the slot",async()=>{
  const server=http.createServer(boundedHandler(async()=>{throw Error("private-token");},{limit:1}));
