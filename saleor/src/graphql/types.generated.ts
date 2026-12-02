@@ -12860,7 +12860,7 @@ export type HomeAnalyticsOrdersQueryVariables = Exact<{
 }>;
 
 
-export type HomeAnalyticsOrdersQuery = { __typename: 'Query', orders: { __typename: 'OrderCountableConnection', totalCount: number | null, pageInfo: { __typename: 'PageInfo', hasNextPage: boolean, endCursor: string | null }, edges: Array<{ __typename: 'OrderCountableEdge', node: { __typename: 'Order', id: string, created: any, status: OrderStatus, subtotal: { __typename: 'TaxedMoney', net: { __typename: 'Money', amount: number } }, total: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, undiscountedTotal: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, shippingPrice: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, totalCharged: { __typename: 'Money', amount: number }, totalRefunded: { __typename: 'Money', amount: number } } }> } | null };
+export type HomeAnalyticsOrdersQuery = { __typename: 'Query', orders: { __typename: 'OrderCountableConnection', totalCount: number | null, pageInfo: { __typename: 'PageInfo', hasNextPage: boolean, endCursor: string | null }, edges: Array<{ __typename: 'OrderCountableEdge', node: { __typename: 'Order', id: string, created: any, status: OrderStatus, userEmail: string | null, subtotal: { __typename: 'TaxedMoney', net: { __typename: 'Money', amount: number } }, total: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, undiscountedTotal: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, shippingPrice: { __typename: 'TaxedMoney', gross: { __typename: 'Money', amount: number } }, totalCharged: { __typename: 'Money', amount: number }, totalRefunded: { __typename: 'Money', amount: number }, user: { __typename: 'User', id: string, email: string, firstName: string, lastName: string } | null, billingAddress: { __typename: 'Address', id: string, firstName: string, lastName: string } | null, shippingAddress: { __typename: 'Address', id: string, countryArea: string, city: string, country: { __typename: 'CountryDisplay', code: string, country: string } } | null, lines: Array<{ __typename: 'OrderLine', id: string, productName: string, quantity: number, thumbnail: { __typename: 'Image', url: string } | null, variant: { __typename: 'ProductVariant', id: string, product: { __typename: 'Product', id: string } } | null, totalPrice: { __typename: 'TaxedMoney', net: { __typename: 'Money', amount: number } } }> } }> } | null };
 
 export type HomeAnalyticsCustomersQueryVariables = Exact<{
   first: Scalars['Int']['input'];
@@ -13638,6 +13638,23 @@ export type ProductTypeDetailsQueryVariables = Exact<{
 
 
 export type ProductTypeDetailsQuery = { __typename: 'Query', productType: { __typename: 'ProductType', id: string, name: string, slug: string, kind: ProductTypeKindEnum, hasVariants: boolean, isShippingRequired: boolean, productAttributes: Array<{ __typename: 'Attribute', valueRequired: boolean, id: string, name: string, slug: string, type: AttributeTypeEnum, visibleInStorefront: boolean, filterableInStorefront: boolean, unit: MeasurementUnitsEnum | null, inputType: AttributeInputTypeEnum | null, choices: { __typename: 'AttributeValueCountableConnection', edges: Array<{ __typename: 'AttributeValueCountableEdge', node: { __typename: 'AttributeValue', id: string, name: string | null } }> } | null }> | null, variantAttributes: Array<{ __typename: 'Attribute', valueRequired: boolean, id: string, name: string, slug: string, type: AttributeTypeEnum, visibleInStorefront: boolean, filterableInStorefront: boolean, unit: MeasurementUnitsEnum | null, inputType: AttributeInputTypeEnum | null }> | null, assignedVariantAttributes: Array<{ __typename: 'AssignedVariantAttribute', variantSelection: boolean, attribute: { __typename: 'Attribute', valueRequired: boolean, id: string, name: string, slug: string, type: AttributeTypeEnum, visibleInStorefront: boolean, filterableInStorefront: boolean, unit: MeasurementUnitsEnum | null, inputType: AttributeInputTypeEnum | null, choices: { __typename: 'AttributeValueCountableConnection', edges: Array<{ __typename: 'AttributeValueCountableEdge', node: { __typename: 'AttributeValue', id: string, name: string | null } }> } | null } }> | null, weight: { __typename: 'Weight', unit: WeightUnitsEnum, value: number } | null, taxClass: { __typename: 'TaxClass', id: string, name: string } | null, metadata: Array<{ __typename: 'MetadataItem', key: string, value: string }>, privateMetadata: Array<{ __typename: 'MetadataItem', key: string, value: string }> } | null, shop: { __typename: 'Shop', defaultWeightUnit: WeightUnitsEnum | null } };
+
+export type ProductInsightsOrdersQueryVariables = Exact<{
+  first: Scalars['Int']['input'];
+  after?: InputMaybe<Scalars['String']['input']>;
+  createdGte: Scalars['DateTime']['input'];
+  createdLte: Scalars['DateTime']['input'];
+}>;
+
+
+export type ProductInsightsOrdersQuery = { __typename: 'Query', orders: { __typename: 'OrderCountableConnection', totalCount: number | null, pageInfo: { __typename: 'PageInfo', hasNextPage: boolean, endCursor: string | null }, edges: Array<{ __typename: 'OrderCountableEdge', node: { __typename: 'Order', id: string, created: any, status: OrderStatus, userEmail: string | null, user: { __typename: 'User', id: string, email: string } | null, channel: { __typename: 'Channel', id: string }, lines: Array<{ __typename: 'OrderLine', id: string, quantity: number, variant: { __typename: 'ProductVariant', id: string, product: { __typename: 'Product', id: string } } | null, totalPrice: { __typename: 'TaxedMoney', net: { __typename: 'Money', amount: number } } }> } }> } | null };
+
+export type ProductInsightsVariantsQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type ProductInsightsVariantsQuery = { __typename: 'Query', product: { __typename: 'Product', id: string, productVariants: { __typename: 'ProductVariantCountableConnection', edges: Array<{ __typename: 'ProductVariantCountableEdge', node: { __typename: 'ProductVariant', id: string, name: string, sku: string | null, trackInventory: boolean, stocks: Array<{ __typename: 'Stock', id: string, quantity: number, quantityAllocated: number }> | null } }> } | null } | null };
 
 export type ProductMediaCreateMutationVariables = Exact<{
   product: Scalars['ID']['input'];

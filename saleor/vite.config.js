@@ -77,9 +77,6 @@ export default defineConfig(({ command, mode }) => {
 
   const plugins = [
     react(),
-    CodeInspectorPlugin({
-      bundler: "vite",
-    }),
     createHtmlPlugin({
       // Relative to `root`: an absolute Windows path (C:/...) is blocked by the browser
       entry: "/index.tsx",
@@ -104,6 +101,16 @@ export default defineConfig(({ command, mode }) => {
     copyOgImage(),
     copyNoopSW(),
   ];
+
+  // The inspector is a development aid. Keeping it in production needlessly
+  // transforms every module and may inject inspector runtime code.
+  if (isDev) {
+    plugins.push(
+      CodeInspectorPlugin({
+        bundler: "vite",
+      }),
+    );
+  }
 
   if (!isDev) {
     console.log("Enabling service worker...");
@@ -189,14 +196,10 @@ export default defineConfig(({ command, mode }) => {
         plugins: [nodePolyfills()],
         maxParallelFileOps: 2,
         cache: false,
-        output: {
-          sourcemap,
-          manualChunks: id => {
-            if (id.includes("node_modules")) {
-              return "vendor";
-            }
-          },
-        },
+        // Let Rollup keep dependencies with the lazy route that uses them.
+        // A single manual vendor chunk made the browser download every
+        // dependency before the first page could open.
+        output: { sourcemap },
       },
     },
     optimizeDeps: {

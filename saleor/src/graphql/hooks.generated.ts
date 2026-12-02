@@ -12755,6 +12755,46 @@ export const HomeAnalyticsOrdersDocument = gql`
         totalRefunded {
           amount
         }
+        userEmail
+        user {
+          id
+          email
+          firstName
+          lastName
+        }
+        billingAddress {
+          id
+          firstName
+          lastName
+        }
+        shippingAddress {
+          id
+          countryArea
+          city
+          country {
+            code
+            country
+          }
+        }
+        lines {
+          id
+          productName
+          quantity
+          thumbnail(size: 64) {
+            url
+          }
+          variant {
+            id
+            product {
+              id
+            }
+          }
+          totalPrice {
+            net {
+              amount
+            }
+          }
+        }
       }
     }
   }
@@ -16856,6 +16896,133 @@ export function useProductTypeDetailsLazyQuery(baseOptions?: ApolloReactHooks.La
 export type ProductTypeDetailsQueryHookResult = ReturnType<typeof useProductTypeDetailsQuery>;
 export type ProductTypeDetailsLazyQueryHookResult = ReturnType<typeof useProductTypeDetailsLazyQuery>;
 export type ProductTypeDetailsQueryResult = Apollo.QueryResult<Types.ProductTypeDetailsQuery, Types.ProductTypeDetailsQueryVariables>;
+export const ProductInsightsOrdersDocument = gql`
+    query ProductInsightsOrders($first: Int!, $after: String, $createdGte: DateTime!, $createdLte: DateTime!) {
+  orders(
+    first: $first
+    after: $after
+    sortBy: {field: CREATED_AT, direction: DESC}
+    where: {AND: [{createdAt: {gte: $createdGte, lte: $createdLte}}, {status: {oneOf: [UNFULFILLED, PARTIALLY_FULFILLED, FULFILLED, PARTIALLY_RETURNED, RETURNED]}}]}
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        created
+        status
+        userEmail
+        user {
+          id
+          email
+        }
+        channel {
+          id
+        }
+        lines {
+          id
+          quantity
+          variant {
+            id
+            product {
+              id
+            }
+          }
+          totalPrice {
+            net {
+              amount
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useProductInsightsOrdersQuery__
+ *
+ * To run a query within a React component, call `useProductInsightsOrdersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useProductInsightsOrdersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useProductInsightsOrdersQuery({
+ *   variables: {
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *      createdGte: // value for 'createdGte'
+ *      createdLte: // value for 'createdLte'
+ *   },
+ * });
+ */
+export function useProductInsightsOrdersQuery(baseOptions: ApolloReactHooks.QueryHookOptions<Types.ProductInsightsOrdersQuery, Types.ProductInsightsOrdersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<Types.ProductInsightsOrdersQuery, Types.ProductInsightsOrdersQueryVariables>(ProductInsightsOrdersDocument, options);
+      }
+export function useProductInsightsOrdersLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<Types.ProductInsightsOrdersQuery, Types.ProductInsightsOrdersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<Types.ProductInsightsOrdersQuery, Types.ProductInsightsOrdersQueryVariables>(ProductInsightsOrdersDocument, options);
+        }
+export type ProductInsightsOrdersQueryHookResult = ReturnType<typeof useProductInsightsOrdersQuery>;
+export type ProductInsightsOrdersLazyQueryHookResult = ReturnType<typeof useProductInsightsOrdersLazyQuery>;
+export type ProductInsightsOrdersQueryResult = Apollo.QueryResult<Types.ProductInsightsOrdersQuery, Types.ProductInsightsOrdersQueryVariables>;
+export const ProductInsightsVariantsDocument = gql`
+    query ProductInsightsVariants($id: ID!) {
+  product(id: $id) {
+    id
+    productVariants(first: 100) {
+      edges {
+        node {
+          id
+          name
+          sku
+          trackInventory
+          stocks {
+            id
+            quantity
+            quantityAllocated
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useProductInsightsVariantsQuery__
+ *
+ * To run a query within a React component, call `useProductInsightsVariantsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useProductInsightsVariantsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useProductInsightsVariantsQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useProductInsightsVariantsQuery(baseOptions: ApolloReactHooks.QueryHookOptions<Types.ProductInsightsVariantsQuery, Types.ProductInsightsVariantsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<Types.ProductInsightsVariantsQuery, Types.ProductInsightsVariantsQueryVariables>(ProductInsightsVariantsDocument, options);
+      }
+export function useProductInsightsVariantsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<Types.ProductInsightsVariantsQuery, Types.ProductInsightsVariantsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<Types.ProductInsightsVariantsQuery, Types.ProductInsightsVariantsQueryVariables>(ProductInsightsVariantsDocument, options);
+        }
+export type ProductInsightsVariantsQueryHookResult = ReturnType<typeof useProductInsightsVariantsQuery>;
+export type ProductInsightsVariantsLazyQueryHookResult = ReturnType<typeof useProductInsightsVariantsLazyQuery>;
+export type ProductInsightsVariantsQueryResult = Apollo.QueryResult<Types.ProductInsightsVariantsQuery, Types.ProductInsightsVariantsQueryVariables>;
 export const ProductMediaCreateDocument = gql`
     mutation ProductMediaCreate($product: ID!, $image: Upload, $alt: String, $mediaUrl: String) {
   productMediaCreate(

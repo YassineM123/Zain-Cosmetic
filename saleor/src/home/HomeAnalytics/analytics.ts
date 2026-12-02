@@ -62,6 +62,24 @@ export const getAnalyticsWindow = (period: AnalyticsPeriod, now: Date): Analytic
   return { period, currentStart, now, previousStart, previousEnd, bucketUnit: "day", buckets };
 };
 
+export interface AnalyticsOrderLine {
+  /** Null when the product was deleted after the order was placed. */
+  productId: string | null;
+  productName: string;
+  thumbnailUrl: string | null;
+  quantity: number;
+  /** Line total without tax. */
+  totalNet: number;
+}
+
+export interface AnalyticsCustomer {
+  /** Staff-facing account id, null for guest checkouts. */
+  userId: string | null;
+  email: string | null;
+  /** "First Last" from the account or the billing address, null when unknown. */
+  name: string | null;
+}
+
 /** Order fields the analytics need, already flattened from the GraphQL response. */
 export interface AnalyticsOrder {
   created: string;
@@ -72,6 +90,10 @@ export interface AnalyticsOrder {
   shippingGross: number;
   totalCharged: number;
   totalRefunded: number;
+  customer: AnalyticsCustomer;
+  /** Region of the shipping address (the governorate for Tunisia), null without one. */
+  shippingRegion: string | null;
+  lines: AnalyticsOrderLine[];
 }
 
 export interface AnalyticsMetrics {
@@ -114,6 +136,9 @@ const FULFILLED_STATUSES: ReadonlySet<OrderStatus> = new Set([
   OrderStatus.PARTIALLY_RETURNED,
   OrderStatus.RETURNED,
 ]);
+
+export const isPlacedOrder = (order: { status: OrderStatus }): boolean =>
+  PLACED_STATUSES.has(order.status);
 
 const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0);
 

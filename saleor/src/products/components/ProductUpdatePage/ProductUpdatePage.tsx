@@ -59,6 +59,7 @@ import useStateFromProps from "@dashboard/hooks/useStateFromProps";
 import { GraphqlIcon } from "@dashboard/icons/GraphqlIcon";
 import { maybe } from "@dashboard/misc";
 import { ProductExternalMediaDialog } from "@dashboard/products/components/ProductExternalMediaDialog/ProductExternalMediaDialog";
+import { ProductInsightsCard } from "@dashboard/products/components/ProductInsights/ProductInsightsCard";
 import { ProductOrganization } from "@dashboard/products/components/ProductOrganization/ProductOrganization";
 import { mapByChannel } from "@dashboard/products/components/ProductUpdatePage/utils";
 import { defaultGraphiQLQuery } from "@dashboard/products/queries";
@@ -840,6 +841,7 @@ const ProductUpdatePage = ({
                   productId={product?.id}
                   variantsCatalogError={Boolean(doctorVariantsError)}
                 />
+                <ProductInsightsCard productId={product?.id} />
                 {showProductDetailsWidgets ? (
                   <>
                     {productTaxes}

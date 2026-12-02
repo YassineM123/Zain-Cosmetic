@@ -8,7 +8,7 @@ import {
   type HomeAnalyticsOrdersQueryVariables,
 } from "@dashboard/graphql";
 
-import { type AnalyticsOrder } from "./analytics";
+import { type AnalyticsCustomer, type AnalyticsOrder, type AnalyticsOrderLine } from "./analytics";
 
 export const ANALYTICS_PAGE_SIZE = 100;
 
@@ -80,6 +80,35 @@ export interface HomeAnalyticsData {
 
 type OrderNode = NonNullable<HomeAnalyticsOrdersQuery["orders"]>["edges"][number]["node"];
 
+const joinName = (firstName?: string | null, lastName?: string | null): string | null =>
+  [firstName, lastName].filter(Boolean).join(" ").trim() || null;
+
+const toAnalyticsCustomer = (node: OrderNode): AnalyticsCustomer => ({
+  userId: node.user?.id ?? null,
+  email: node.user?.email || node.userEmail || null,
+  name:
+    joinName(node.user?.firstName, node.user?.lastName) ??
+    joinName(node.billingAddress?.firstName, node.billingAddress?.lastName),
+});
+
+const toShippingRegion = (node: OrderNode): string | null => {
+  const address = node.shippingAddress;
+
+  if (!address) {
+    return null;
+  }
+
+  return address.countryArea || address.city || address.country.country || null;
+};
+
+const toAnalyticsOrderLine = (line: OrderNode["lines"][number]): AnalyticsOrderLine => ({
+  productId: line.variant?.product.id ?? null,
+  productName: line.productName,
+  thumbnailUrl: line.thumbnail?.url ?? null,
+  quantity: line.quantity,
+  totalNet: line.totalPrice.net.amount,
+});
+
 const toAnalyticsOrder = (node: OrderNode): AnalyticsOrder => ({
   created: node.created,
   status: node.status,
@@ -89,6 +118,9 @@ const toAnalyticsOrder = (node: OrderNode): AnalyticsOrder => ({
   shippingGross: node.shippingPrice.gross.amount,
   totalCharged: node.totalCharged.amount,
   totalRefunded: node.totalRefunded.amount,
+  customer: toAnalyticsCustomer(node),
+  shippingRegion: toShippingRegion(node),
+  lines: node.lines.map(toAnalyticsOrderLine),
 });
 
 export const fetchHomeAnalyticsData = async (

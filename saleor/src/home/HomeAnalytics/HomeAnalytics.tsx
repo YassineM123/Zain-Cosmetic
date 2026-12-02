@@ -41,8 +41,10 @@ import {
 } from "./formatters";
 import styles from "./HomeAnalytics.module.css";
 import { homeAnalyticsMessages as messages } from "./messages";
+import { OperationsPanels } from "./OperationsPanels";
 import { SalesChart } from "./SalesChart";
 import { Sparkline } from "./Sparkline";
+import { TopLists } from "./TopLists";
 import { type HomeAnalyticsResult, useHomeAnalytics } from "./useHomeAnalytics";
 
 type MetricFormat = "money" | "count" | "rate";
@@ -233,19 +235,38 @@ const getDelta = (
   return { trend, tone, value: formatters.change(change.ratio) };
 };
 
+type AnalyticsView = "financial" | "operations";
+
+const OPERATIONS_METRICS: ReadonlySet<AnalyticsMetricKey> = new Set([
+  "orders",
+  "fulfillmentRate",
+  "cancellationRate",
+]);
+
+const VIEW_METRICS: Record<AnalyticsView, MetricDefinition[]> = {
+  financial: METRICS,
+  operations: METRICS.filter(metric => OPERATIONS_METRICS.has(metric.key)),
+};
+
 const KpiGrid = ({
+  metrics,
   result,
   formatters,
+  selectedMetric,
+  onSelectMetric,
 }: {
+  metrics: MetricDefinition[];
   result: HomeAnalyticsResult;
   formatters: AnalyticsFormatters;
+  selectedMetric: AnalyticsMetricKey;
+  onSelectMetric: (metric: AnalyticsMetricKey) => void;
 }): JSX.Element => {
   const intl = useIntl();
   const { current, previous, series } = result.summary;
 
   return (
     <Box className={styles.kpiGrid}>
-      {METRICS.map(metric => {
+      {metrics.map(metric => {
         const title = intl.formatMessage(metric.title);
         const delta = getDelta(
           metric,
@@ -265,6 +286,8 @@ const KpiGrid = ({
             value={formatValue(metric.format, current[metric.key], formatters, result.currency)}
             delta={delta}
             subtitle={intl.formatMessage(messages.vsPrevious)}
+            active={metric.key === selectedMetric}
+            onSelect={() => onSelectMetric(metric.key)}
             chart={
               <Box color="accent1" marginTop={2}>
                 <Sparkline
@@ -309,6 +332,8 @@ export const HomeAnalytics = (): JSX.Element => {
   const { user } = useUser();
   const { channel, setChannel } = useAppChannel(false);
   const [period, setPeriod] = useState<AnalyticsPeriod>(DEFAULT_ANALYTICS_PERIOD);
+  const [selectedMetric, setSelectedMetric] = useState<AnalyticsMetricKey>("netSales");
+  const [view, setView] = useState<AnalyticsView>("financial");
   const now = useNow(RELATIVE_TIME_TICK_MS);
 
   const channels = user?.accessibleChannels ?? [];
@@ -360,9 +385,25 @@ export const HomeAnalytics = (): JSX.Element => {
     );
   }
 
-  const chartValues = result?.summary.series.netSales ?? [];
+  const viewMetrics = VIEW_METRICS[view];
+  // A metric picked in the other view falls back to the first card of this one.
+  const chartMetric = viewMetrics.find(metric => metric.key === selectedMetric) ?? viewMetrics[0];
+  const viewOptions: Array<InsetSegmentedControlOption<AnalyticsView>> = [
+    {
+      value: "financial",
+      label: intl.formatMessage(messages.viewFinancial),
+      testId: "home-analytics-view-financial",
+    },
+    {
+      value: "operations",
+      label: intl.formatMessage(messages.viewOperations),
+      testId: "home-analytics-view-operations",
+    },
+  ];
+  const chartValues = result?.summary.series[chartMetric.key] ?? [];
   const chartTitle = intl.formatMessage(
-    result?.window.bucketUnit === "hour" ? messages.salesChartPerHour : messages.salesChartPerDay,
+    result?.window.bucketUnit === "hour" ? messages.metricChartPerHour : messages.metricChartPerDay,
+    { metric: intl.formatMessage(chartMetric.title) },
   );
 
   return (
@@ -429,7 +470,21 @@ export const HomeAnalytics = (): JSX.Element => {
 
       {result && (
         <Box className={loading ? styles.refreshing : undefined} aria-busy={loading}>
-          <KpiGrid result={result} formatters={formatters} />
+          <InsetSegmentedControl<AnalyticsView>
+            options={viewOptions}
+            value={view}
+            onChange={setView}
+            aria-label={intl.formatMessage(messages.viewLabel)}
+            className={styles.viewSwitch}
+            data-test-id="home-analytics-view"
+          />
+          <KpiGrid
+            metrics={viewMetrics}
+            result={result}
+            formatters={formatters}
+            selectedMetric={chartMetric.key}
+            onSelectMetric={setSelectedMetric}
+          />
           <Box className={styles.panel}>
             <Text as="h2" size={4} fontWeight="medium">
               {chartTitle}
@@ -439,10 +494,20 @@ export const HomeAnalytics = (): JSX.Element => {
               labels={result.window.buckets.map(bucket =>
                 formatters.bucket(bucket, result.window.bucketUnit),
               )}
-              formatAxisValue={formatters.axis}
+              formatAxisValue={chartMetric.format === "rate" ? formatters.rate : formatters.axis}
               label={chartTitle}
             />
           </Box>
+          {view === "financial" ? (
+            <TopLists
+              products={result.topProducts}
+              customers={result.topCustomers}
+              formatters={formatters}
+              currency={result.currency}
+            />
+          ) : (
+            <OperationsPanels operations={result.operations} formatters={formatters} />
+          )}
         </Box>
       )}
     </Box>

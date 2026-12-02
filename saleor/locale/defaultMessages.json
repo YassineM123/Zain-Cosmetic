@@ -90,6 +90,10 @@
     "context": "detail page top bar, settings menu button tooltip",
     "string": "More actions"
   },
+  "+O0VRT": {
+    "context": "home analytics, title of the order status breakdown",
+    "string": "Order status"
+  },
   "+PclgM": {
     "context": "tabel column header",
     "string": "Total"
@@ -496,6 +500,10 @@
   "/ts0XA": {
     "context": "bulk publish per product price field label",
     "string": "Price"
+  },
+  "/ubCWy": {
+    "context": "home analytics, bucket of the remaining shipping regions",
+    "string": "Other"
   },
   "/uu/aV": {
     "context": "product media delete dialog content",
@@ -959,6 +967,10 @@
     "context": "confirm dialog bullet: custom subjects reset",
     "string": "Custom subjects will be reset to Saleor defaults."
   },
+  "1i/qgN": {
+    "context": "home analytics, sort top products by revenue",
+    "string": "Revenue"
+  },
   "1jGDif": {
     "context": "voucher fixed amount spreadsheet paste hint",
     "string": "You can paste from a spreadsheet. Select a field and paste a column of values to fill amounts down the list."
@@ -1008,6 +1020,10 @@
   },
   "1wcKdb": {
     "string": "This app contributes only background functionality (webhooks) or UI extensions. There is no configuration page to open from the dashboard."
+  },
+  "1wnL17": {
+    "context": "home analytics, tab with order processing KPIs",
+    "string": "Operations"
   },
   "1wyZpQ": {
     "string": "These passwords are too similar"
@@ -1478,6 +1494,10 @@
   "3mvL2Q": {
     "string": "and"
   },
+  "3o0SuW": {
+    "context": "product insights, title of the variant stock table; period is e.g. 30d",
+    "string": "Variants · stock & velocity ({period})"
+  },
   "3oQzWR": {
     "context": "product availability",
     "string": "Set publication date"
@@ -1721,6 +1741,10 @@
   },
   "4prRLv": {
     "string": "Permission is out of your scope"
+  },
+  "4pt9B/": {
+    "context": "product insights, first-time buyers",
+    "string": "{share} new ({count})"
   },
   "4qe6hO": {
     "context": "product stock, section header",
@@ -2180,6 +2204,10 @@
     "context": "shipping zone detail page, top-bar metadata button tooltip",
     "string": "Edit shipping zone metadata"
   },
+  "6YdV6p": {
+    "context": "product insights, number of days of stock left, short",
+    "string": "{count}d"
+  },
   "6YiZ6R": {
     "context": "Save composition segment for shipping zone channel assignment",
     "string": "channels"
@@ -2457,6 +2485,10 @@
   },
   "7NFfmz": {
     "string": "Products"
+  },
+  "7NJCTF": {
+    "context": "home analytics, tab with sales and money KPIs",
+    "string": "Financial"
   },
   "7OMaiR": {
     "string": "{counter,plural,one{Are you sure you want to remove this product from the category?} other{Are you sure you want to remove {displayQuantity} products from the category?}}"
@@ -3072,6 +3104,10 @@
     "context": "no products placeholder",
     "string": "No products are available matching query in the channel assigned to this order."
   },
+  "9oWPB4": {
+    "context": "home analytics, customer without name or email",
+    "string": "Guest"
+  },
   "9pGRfy": {
     "context": "Add custom extension error link to Saleor Docs",
     "string": "Learn more about this error"
@@ -3168,6 +3204,10 @@
   "A9bJg6": {
     "context": "reference types multiselect search placeholder",
     "string": "Search by name…"
+  },
+  "AAJW7/": {
+    "context": "product insights, change compared with the previous period",
+    "string": "{change} vs prev. period"
   },
   "AB4VSm": {
     "context": "PageTypeDeleteWarningDialog single assigned items button label",
@@ -3409,6 +3449,10 @@
   "B5KI59": {
     "context": "Empty filters text",
     "string": "Add filter to start"
+  },
+  "B7+lCl": {
+    "context": "home analytics, title of the operational alerts",
+    "string": "Needs attention"
   },
   "B77MSl": {
     "context": "empty state for variant attributes on a product type",
@@ -4125,10 +4169,6 @@
   "DVgMit": {
     "context": "transaction event type, transaction was chargeback by payment provider",
     "string": "Chargeback"
-  },
-  "DXD2UA": {
-    "context": "home analytics, title of the main chart for today",
-    "string": "Net sales per hour"
   },
   "DY3rsj": {
     "context": "settings search alias",
@@ -5734,8 +5774,16 @@
     "context": "channel delivery empty state description",
     "string": "Customers won't see any delivery method at checkout, so the order can't be completed."
   },
+  "JRKQwC": {
+    "context": "home analytics, sort top products by quantity sold",
+    "string": "Qty sold"
+  },
   "JRfJD9": {
     "string": "The plugin may stop working after this field is cleared. Are you sure you want to proceed?"
+  },
+  "JRmZEa": {
+    "context": "home analytics, title of the main chart for today; metric is the selected KPI, e.g. Net sales",
+    "string": "{metric} per hour"
   },
   "JRuUWT": {
     "context": "bulk publish partial failure notification",
@@ -5886,6 +5934,10 @@
   "Jsh6+U": {
     "context": "product type is digital or physical",
     "string": "Type"
+  },
+  "JtFsMl": {
+    "context": "product insights, variant column",
+    "string": "Variant"
   },
   "JufrQR": {
     "context": "voucher fixed amount channel input aria label",
@@ -6707,6 +6759,10 @@
     "context": "customer type detail cogs menu, opens the delete-confirmation dialog",
     "string": "Delete customer type"
   },
+  "N5s40o": {
+    "context": "home analytics, screen reader label of the Financial/Operations switch",
+    "string": "Analytics view"
+  },
   "N6lfS/": {
     "context": "header",
     "string": "Authorization Field Delete"
@@ -6905,6 +6961,10 @@
   "No4lyL": {
     "context": "header field name, header",
     "string": "Name"
+  },
+  "NoJ9xc": {
+    "context": "home analytics, title of the main chart; metric is the selected KPI, e.g. Net sales",
+    "string": "{metric} per day"
   },
   "Nqh0na": {
     "context": "Product types search input placeholder",
@@ -7760,6 +7820,10 @@
   "QqnNUm": {
     "string": "Visible in listing"
   },
+  "QsAFBA": {
+    "context": "product insights, units of the product sold",
+    "string": "Units sold"
+  },
   "QslFl8": {
     "context": "add new refund button",
     "string": "New refund"
@@ -7860,6 +7924,10 @@
   "RUS52q": {
     "context": "order history message",
     "string": "Restocked {quantity, plural, one {# item} other {# items}}"
+  },
+  "RUoJNM": {
+    "context": "product insights, revenue of the product without tax",
+    "string": "Net revenue"
   },
   "RUwHjA": {
     "string": "Bug Fix"
@@ -8467,6 +8535,10 @@
     "context": "column title assigned to customer",
     "string": "Assigned to"
   },
+  "Tc/VGt": {
+    "context": "product insights, buyers who ordered before",
+    "string": "{share} returning ({count})"
+  },
   "TdTXXf": {
     "string": "Learn more"
   },
@@ -8693,6 +8765,10 @@
   "USS3Q7": {
     "context": "filters error messages unknown error",
     "string": "Unknown error occurred"
+  },
+  "UTS6DQ": {
+    "context": "product page, title of the product sales analytics card",
+    "string": "Product insights"
   },
   "UVDfTs": {
     "context": "discount type shipping",
@@ -9695,6 +9771,10 @@
     "context": "error message",
     "string": "There's no payment associated with the order"
   },
+  "Y1fzyT": {
+    "context": "product insights, units and orders of one channel",
+    "string": "{units, plural, one {# unit} other {# units}} · {orders, plural, one {# order} other {# orders}}"
+  },
   "Y299ST": {
     "context": "table column header",
     "string": "Price"
@@ -9730,6 +9810,10 @@
   "Y7UlMR": {
     "context": "app extensions subsection",
     "string": "Apps"
+  },
+  "Y8V+5L": {
+    "context": "product insights, screen reader label of the period switch",
+    "string": "Period"
   },
   "Y9lv8z": {
     "context": "product unavailability",
@@ -9811,6 +9895,10 @@
   "YQ3EXR": {
     "context": "product types section name",
     "string": "Product Types"
+  },
+  "YQD318": {
+    "context": "home analytics, title of the best-selling products list",
+    "string": "Top products"
   },
   "YRe93Y": {
     "string": "Enter a valid email address"
@@ -11132,6 +11220,10 @@
     "context": "checkbox",
     "string": "Grant refund for returned items"
   },
+  "d1wm9q": {
+    "context": "home analytics alert, placed orders not shipped for too long",
+    "string": "{count, plural, one {# order has} other {# orders have}} waited more than {hours} hours to ship"
+  },
   "d3IQVN": {
     "context": "warning when client-side validation rejects product media files before upload",
     "string": "{count, plural, one {# file was skipped} other {# files were skipped}} (not an image)"
@@ -11731,6 +11823,10 @@
     "context": "fixed amount",
     "string": "Fixed Amount"
   },
+  "foweXQ": {
+    "context": "product insights, no sales in the previous period",
+    "string": "New this period"
+  },
   "fpafCx": {
     "context": "deleted multiple attributes",
     "string": "Attributes deleted"
@@ -12204,6 +12300,10 @@
     "context": "Link label to navigate to the app page",
     "string": "Open the app"
   },
+  "hhyYjE": {
+    "context": "home analytics, empty top products list",
+    "string": "No products sold in this period."
+  },
   "hjEkEH": {
     "string": "All webhooks registered by this extension. In case of failed webhook delivery, list of attempts is displayed."
   },
@@ -12437,6 +12537,10 @@
   "iSpMDE": {
     "context": "accessible label for app widget card header link",
     "string": "{extensionLabel} — {appName}"
+  },
+  "iTTDSN": {
+    "context": "home analytics, empty orders by region",
+    "string": "No shipped orders in this period."
   },
   "iUIn50": {
     "context": "section notice",
@@ -12814,6 +12918,10 @@
   "jm2YzF": {
     "context": "description",
     "string": "Use Saleor Cloud to access Saleor Extensions"
+  },
+  "jmSLWi": {
+    "context": "home analytics, title of orders per shipping region (governorate in Tunisia)",
+    "string": "Orders by governorate"
   },
   "jmZSK1": {
     "string": "Product is not available in selected channels"
@@ -13243,6 +13351,10 @@
     "context": "boolean attribute type",
     "string": "Boolean"
   },
+  "l6RRwq": {
+    "context": "product insights, orders containing the product",
+    "string": "Orders"
+  },
   "l9ETHu": {
     "context": "checkbox label description",
     "string": "You will be able to fulfill products without capturing payment for the order."
@@ -13296,6 +13408,10 @@
   "lGlDEH": {
     "context": "header",
     "string": "Group members"
+  },
+  "lH3gf8": {
+    "context": "product insights, units sold column",
+    "string": "Sold"
   },
   "lHCpM4": {
     "context": "empty state shown when search returns no results",
@@ -13519,6 +13635,10 @@
   "lzdvwp": {
     "context": "field is optional",
     "string": "Optional"
+  },
+  "m/sTta": {
+    "context": "product insights, sales per sales channel",
+    "string": "By channel"
   },
   "m0Dz+2": {
     "string": "Please set up a new password for your account. Repeat your new password to make sure you will be able to remember it."
@@ -13969,6 +14089,14 @@
     "context": "check to require attribute to have value",
     "string": "Value Required"
   },
+  "njNnuL": {
+    "context": "home analytics, number of orders of a customer in the period",
+    "string": "{count, plural, one {# order} other {# orders}}"
+  },
+  "njZ4Cn": {
+    "context": "product insights, share of first-time and repeat buyers",
+    "string": "New vs returning buyers"
+  },
   "nk0i+G": {
     "context": "promotion general information section intro",
     "string": "Internal name and type for staff. Customers see promotion effects from rules, not this label."
@@ -13995,6 +14123,10 @@
   "nsTglh": {
     "context": "confirmation dialog title for staging generated variants",
     "string": "Add {count} variants?"
+  },
+  "nt9ZjF": {
+    "context": "product insights, value equal to the previous period",
+    "string": "No change"
   },
   "ntFB+V": {
     "context": "channel payment gateways empty state",
@@ -14058,6 +14190,10 @@
   "o0ZEIX": {
     "context": "settings search alias",
     "string": "customer emails order confirmation smtp"
+  },
+  "o3kaXH": {
+    "context": "product insights, not all orders of the period could be read",
+    "string": "Based on the most recent 2,000 orders only."
   },
   "o5GUx9": {
     "string": "Outstanding balance"
@@ -14451,6 +14587,10 @@
     "context": "Label for available for purchase toggle",
     "string": "Available for purchase"
   },
+  "pNjfJs": {
+    "context": "product insights, days of stock left column",
+    "string": "Days left"
+  },
   "pNxrLQ": {
     "string": "Model type created"
   },
@@ -14472,6 +14612,10 @@
   },
   "pSqXo6": {
     "string": "Related Order"
+  },
+  "pSrqO1": {
+    "context": "home analytics, sort top customers by money spent",
+    "string": "Spend"
   },
   "pTOnzt": {
     "context": "Apply filters button text in modal picker",
@@ -14780,6 +14924,10 @@
     "context": "notes about customer header",
     "string": "Notes"
   },
+  "qNe6Am": {
+    "context": "product insights, available stock column",
+    "string": "Stock"
+  },
   "qNeXG1": {
     "context": "User registration",
     "string": "User registration"
@@ -14828,6 +14976,10 @@
   },
   "qSCmIG": {
     "string": "lower than {value}"
+  },
+  "qSzL3o": {
+    "context": "home analytics, empty top customers list",
+    "string": "No customers in this period."
   },
   "qT6YYk": {
     "context": "order line total price",
@@ -15031,6 +15183,10 @@
     "context": "model type name",
     "string": "Model Type Name"
   },
+  "r5z+at": {
+    "context": "home analytics, no operational alerts",
+    "string": "Nothing needs attention right now."
+  },
   "r6AVkm": {
     "context": "Collection scheduled for future publication in channel",
     "string": "Scheduled for {date}"
@@ -15151,6 +15307,10 @@
   },
   "rbrahO": {
     "string": "Close"
+  },
+  "rcBmZl": {
+    "context": "home analytics alert, placed orders with zero total (pricing or voucher mistake)",
+    "string": "{count, plural, one {# order has} other {# orders have}} a total of 0"
   },
   "rccigC": {
     "context": "option label prefix for using a typed email address",
@@ -16452,6 +16612,10 @@
     "context": "loading state label on the load more variants button",
     "string": "Loading more"
   },
+  "vnca1B": {
+    "context": "home analytics, title of the best customers list",
+    "string": "Top customers"
+  },
   "vo4bI1": {
     "context": "channel activate confirmation dialog title",
     "string": "Activate channel"
@@ -16733,6 +16897,10 @@
   "wjiYEH": {
     "context": "order return reason card title",
     "string": "Reason for return"
+  },
+  "wjtONz": {
+    "context": "product insights, loading failed",
+    "string": "Sales data could not be loaded."
   },
   "wkeWw9": {
     "context": "create refund title",
@@ -17129,10 +17297,6 @@
   "yHeZRQ": {
     "string": "Product Export Failed"
   },
-  "yIJ96d": {
-    "context": "home analytics, title of the main chart",
-    "string": "Net sales per day"
-  },
   "yIgYca": {
     "context": "notification when every generated SKU already exists",
     "string": "All selected variants conflict with existing SKUs ({skus}). Change the SKU prefix or selection and try again."
@@ -17168,6 +17332,10 @@
   "yQnwGt": {
     "context": "PDP schematic legend for non-selection variant attributes",
     "string": "Variant attributes with <em>Variant selection</em> off. Set on each variant; shoppers don’t pick them."
+  },
+  "ySnmST": {
+    "context": "home analytics, units of a product sold in the period",
+    "string": "{count} sold"
   },
   "ySqncG": {
     "context": "ExitFormPrompt keep editing button",

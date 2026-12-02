@@ -75,6 +75,46 @@ export const homeAnalyticsOrders = gql`
           totalRefunded {
             amount
           }
+          userEmail
+          user {
+            id
+            email
+            firstName
+            lastName
+          }
+          billingAddress {
+            id
+            firstName
+            lastName
+          }
+          shippingAddress {
+            id
+            countryArea
+            city
+            country {
+              code
+              country
+            }
+          }
+          lines {
+            id
+            productName
+            quantity
+            thumbnail(size: 64) {
+              url
+            }
+            variant {
+              id
+              product {
+                id
+              }
+            }
+            totalPrice {
+              net {
+                amount
+              }
+            }
+          }
         }
       }
     }

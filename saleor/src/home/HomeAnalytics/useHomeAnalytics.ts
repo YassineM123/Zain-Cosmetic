@@ -6,14 +6,27 @@ import {
   type AnalyticsPeriod,
   type AnalyticsWindow,
   getAnalyticsWindow,
+  getBucketIndex,
   type HomeAnalyticsSummary,
   summarizeHomeAnalytics,
 } from "./analytics";
 import { fetchHomeAnalyticsData } from "./fetchHomeAnalytics";
+import { type OperationsSummary, summarizeOperations } from "./operations";
+import {
+  aggregateTopCustomers,
+  aggregateTopProducts,
+  type TopCustomer,
+  type TopProduct,
+} from "./rankings";
 
 export interface HomeAnalyticsResult {
   window: AnalyticsWindow;
   summary: HomeAnalyticsSummary;
+  /** Products of the current period, best revenue first. */
+  topProducts: TopProduct[];
+  /** Customers of the current period, biggest spend first. */
+  topCustomers: TopCustomer[];
+  operations: OperationsSummary;
   currency: string;
   ordersCapped: boolean;
   ordersLoaded: number;
@@ -73,14 +86,22 @@ export const useHomeAnalytics = ({
             return;
           }
 
+          const fractionDigits = getCurrencyDecimalPoints(currency);
+          const currentOrders = data.orders.filter(
+            order => getBucketIndex(window, new Date(order.created)) >= 0,
+          );
+
           setResult({
             window,
             summary: summarizeHomeAnalytics({
               window,
               orders: data.orders,
               customerJoinDates: data.customerJoinDates,
-              fractionDigits: getCurrencyDecimalPoints(currency),
+              fractionDigits,
             }),
+            topProducts: aggregateTopProducts(currentOrders, fractionDigits),
+            topCustomers: aggregateTopCustomers(currentOrders, fractionDigits),
+            operations: summarizeOperations({ currentOrders, allOrders: data.orders, now }),
             currency,
             ordersCapped: data.ordersCapped,
             ordersLoaded: data.orders.length,

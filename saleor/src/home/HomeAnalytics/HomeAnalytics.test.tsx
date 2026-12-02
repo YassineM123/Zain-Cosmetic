@@ -1,9 +1,10 @@
 import { useUser } from "@dashboard/auth/useUser";
 import useAppChannel from "@dashboard/components/AppLayout/AppChannelContext";
-import { PermissionEnum } from "@dashboard/graphql";
+import { OrderStatus, PermissionEnum } from "@dashboard/graphql";
 import { ThemeProvider } from "@saleor/macaw-ui-next";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { type ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 
 import { type AnalyticsMetrics, getAnalyticsWindow } from "./analytics";
 import { HomeAnalytics } from "./HomeAnalytics";
@@ -56,6 +57,44 @@ const result = (overrides: Partial<HomeAnalyticsResult> = {}): HomeAnalyticsResu
         Object.keys(metrics()).map(key => [key, window.buckets.map(() => 1)]),
       ) as HomeAnalyticsResult["summary"]["series"],
     },
+    topProducts: [
+      {
+        key: "UHJvZHVjdDox",
+        productId: "UHJvZHVjdDox",
+        name: "Serum",
+        thumbnailUrl: null,
+        revenue: 80,
+        quantity: 2,
+      },
+      {
+        key: "UHJvZHVjdDoy",
+        productId: "UHJvZHVjdDoy",
+        name: "Lip balm",
+        thumbnailUrl: null,
+        revenue: 20,
+        quantity: 10,
+      },
+    ],
+    topCustomers: [
+      {
+        key: "email:amira@example.com",
+        userId: null,
+        email: "amira@example.com",
+        name: "Amira Ben Ali",
+        spend: 119,
+        orders: 1,
+      },
+    ],
+    operations: {
+      statuses: [
+        { status: OrderStatus.UNFULFILLED, count: 4 },
+        { status: OrderStatus.FULFILLED, count: 7 },
+        { status: OrderStatus.CANCELED, count: 1 },
+      ],
+      regions: [{ region: "Sfax", orders: 5 }],
+      staleUnfulfilled: 2,
+      zeroTotal: 0,
+    },
     currency: "TND",
     ordersCapped: false,
     ordersLoaded: 12,
@@ -67,7 +106,9 @@ const result = (overrides: Partial<HomeAnalyticsResult> = {}): HomeAnalyticsResu
 };
 
 const Wrapper = ({ children }: { children: ReactNode }): JSX.Element => (
-  <ThemeProvider>{children}</ThemeProvider>
+  <MemoryRouter>
+    <ThemeProvider>{children}</ThemeProvider>
+  </MemoryRouter>
 );
 
 const givenUser = (permissions: PermissionEnum[], channels = [channel]): void => {
@@ -137,6 +178,80 @@ describe("HomeAnalytics", () => {
     expect(screen.getAllByTestId("home-analytics-sparkline")).toHaveLength(10);
     expect(screen.getByTestId("home-analytics-sales-chart")).toBeInTheDocument();
     expect(screen.queryByTestId("app-channel-select")).not.toBeInTheDocument();
+  });
+
+  it("charts the KPI card the user selects", () => {
+    // Arrange
+    givenUser([PermissionEnum.MANAGE_ORDERS]);
+    useHomeAnalyticsMock.mockReturnValue({
+      result: result(),
+      loading: false,
+      error: null,
+      refetch,
+    });
+    render(<HomeAnalytics />, { wrapper: Wrapper });
+
+    expect(screen.getByRole("heading", { name: "Net sales per day" })).toBeInTheDocument();
+
+    // Act
+    fireEvent.click(screen.getByTestId("home-analytics-kpi-cancellationRate"));
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Cancellation rate per day" })).toBeInTheDocument();
+    expect(screen.getByTestId("home-analytics-kpi-cancellationRate")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByTestId("home-analytics-kpi-netSales")).not.toHaveAttribute("aria-pressed");
+  });
+
+  it("lists top products and re-ranks them by quantity sold", () => {
+    // Arrange
+    givenUser([PermissionEnum.MANAGE_ORDERS]);
+    useHomeAnalyticsMock.mockReturnValue({
+      result: result(),
+      loading: false,
+      error: null,
+      refetch,
+    });
+    render(<HomeAnalytics />, { wrapper: Wrapper });
+
+    expect(screen.getAllByTestId("home-analytics-top-product")[0]).toHaveTextContent("Serum");
+    expect(screen.getByTestId("home-analytics-top-customer")).toHaveTextContent("Amira Ben Ali");
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Qty sold" }));
+
+    // Assert
+    expect(screen.getAllByTestId("home-analytics-top-product")[0]).toHaveTextContent("Lip balm");
+  });
+
+  it("switches to the operations view with its own cards, chart and panels", () => {
+    // Arrange
+    givenUser([PermissionEnum.MANAGE_ORDERS]);
+    useHomeAnalyticsMock.mockReturnValue({
+      result: result(),
+      loading: false,
+      error: null,
+      refetch,
+    });
+    render(<HomeAnalytics />, { wrapper: Wrapper });
+
+    // Act
+    fireEvent.click(screen.getByTestId("home-analytics-view-operations"));
+
+    // Assert
+    expect(screen.queryByTestId("home-analytics-kpi-netSales")).not.toBeInTheDocument();
+    expect(screen.getByTestId("home-analytics-kpi-fulfillmentRate")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Orders per day" })).toBeInTheDocument();
+    expect(screen.getByTestId(`home-analytics-status-${OrderStatus.FULFILLED}`)).toHaveTextContent(
+      "7",
+    );
+    expect(screen.getByTestId("home-analytics-region")).toHaveTextContent("Sfax");
+    expect(screen.getByTestId("home-analytics-alert")).toHaveTextContent(
+      "2 orders have waited more than 48 hours to ship",
+    );
+    expect(screen.queryByTestId("home-analytics-top-products")).not.toBeInTheDocument();
   });
 
   it("says when only part of the orders could be loaded", () => {

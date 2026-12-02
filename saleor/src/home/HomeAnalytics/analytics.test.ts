@@ -18,6 +18,9 @@ const order = (overrides: Partial<AnalyticsOrder> = {}): AnalyticsOrder => ({
   shippingGross: 7,
   totalCharged: 119,
   totalRefunded: 0,
+  customer: { userId: null, email: "client@example.com", name: null },
+  shippingRegion: null,
+  lines: [],
   ...overrides,
 });
 

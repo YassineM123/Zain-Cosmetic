@@ -165,15 +165,123 @@ export const homeAnalyticsMessages = defineMessages({
     defaultMessage: "{metric} over the selected period",
     description: "home analytics, screen reader label of a small trend chart",
   },
-  salesChartPerDay: {
-    id: "yIJ96d",
-    defaultMessage: "Net sales per day",
-    description: "home analytics, title of the main chart",
+  metricChartPerDay: {
+    id: "NoJ9xc",
+    defaultMessage: "{metric} per day",
+    description:
+      "home analytics, title of the main chart; metric is the selected KPI, e.g. Net sales",
   },
-  salesChartPerHour: {
-    id: "DXD2UA",
-    defaultMessage: "Net sales per hour",
-    description: "home analytics, title of the main chart for today",
+  metricChartPerHour: {
+    id: "JRmZEa",
+    defaultMessage: "{metric} per hour",
+    description:
+      "home analytics, title of the main chart for today; metric is the selected KPI, e.g. Net sales",
+  },
+  topProducts: {
+    defaultMessage: "Top products",
+    id: "YQD318",
+    description: "home analytics, title of the best-selling products list",
+  },
+  topCustomers: {
+    defaultMessage: "Top customers",
+    id: "vnca1B",
+    description: "home analytics, title of the best customers list",
+  },
+  rankByRevenue: {
+    defaultMessage: "Revenue",
+    id: "1i/qgN",
+    description: "home analytics, sort top products by revenue",
+  },
+  rankByQuantity: {
+    defaultMessage: "Qty sold",
+    id: "JRKQwC",
+    description: "home analytics, sort top products by quantity sold",
+  },
+  rankBySpend: {
+    defaultMessage: "Spend",
+    id: "pSrqO1",
+    description: "home analytics, sort top customers by money spent",
+  },
+  unitsSold: {
+    defaultMessage: "{count} sold",
+    id: "ySnmST",
+    description: "home analytics, units of a product sold in the period",
+  },
+  orderCount: {
+    defaultMessage: "{count, plural, one {# order} other {# orders}}",
+    id: "njNnuL",
+    description: "home analytics, number of orders of a customer in the period",
+  },
+  guest: {
+    defaultMessage: "Guest",
+    id: "9oWPB4",
+    description: "home analytics, customer without name or email",
+  },
+  noTopProducts: {
+    defaultMessage: "No products sold in this period.",
+    id: "hhyYjE",
+    description: "home analytics, empty top products list",
+  },
+  noTopCustomers: {
+    defaultMessage: "No customers in this period.",
+    id: "qSzL3o",
+    description: "home analytics, empty top customers list",
+  },
+  viewFinancial: {
+    defaultMessage: "Financial",
+    id: "7NJCTF",
+    description: "home analytics, tab with sales and money KPIs",
+  },
+  viewOperations: {
+    defaultMessage: "Operations",
+    id: "1wnL17",
+    description: "home analytics, tab with order processing KPIs",
+  },
+  viewLabel: {
+    defaultMessage: "Analytics view",
+    id: "N5s40o",
+    description: "home analytics, screen reader label of the Financial/Operations switch",
+  },
+  orderStatus: {
+    defaultMessage: "Order status",
+    id: "+O0VRT",
+    description: "home analytics, title of the order status breakdown",
+  },
+  ordersByRegion: {
+    defaultMessage: "Orders by governorate",
+    id: "jmSLWi",
+    description: "home analytics, title of orders per shipping region (governorate in Tunisia)",
+  },
+  otherRegions: {
+    defaultMessage: "Other",
+    id: "/ubCWy",
+    description: "home analytics, bucket of the remaining shipping regions",
+  },
+  noRegions: {
+    defaultMessage: "No shipped orders in this period.",
+    id: "iTTDSN",
+    description: "home analytics, empty orders by region",
+  },
+  operationalAlerts: {
+    defaultMessage: "Needs attention",
+    id: "B7+lCl",
+    description: "home analytics, title of the operational alerts",
+  },
+  alertStaleUnfulfilled: {
+    defaultMessage:
+      "{count, plural, one {# order has} other {# orders have}} waited more than {hours} hours to ship",
+    id: "d1wm9q",
+    description: "home analytics alert, placed orders not shipped for too long",
+  },
+  alertZeroTotal: {
+    defaultMessage: "{count, plural, one {# order has} other {# orders have}} a total of 0",
+    id: "rcBmZl",
+    description: "home analytics alert, placed orders with zero total (pricing or voucher mistake)",
+  },
+  noAlerts: {
+    defaultMessage: "Nothing needs attention right now.",
+    id: "r5z+at",
+    description: "home analytics, no operational alerts",
   },
   partialData: {
     id: "ony2jK",

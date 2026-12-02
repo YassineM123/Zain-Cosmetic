@@ -73,6 +73,30 @@ describe("fetchHomeAnalyticsData", () => {
     shippingPrice: { __typename: "TaxedMoney", gross: { __typename: "Money", amount: 7 } },
     totalCharged: { __typename: "Money", amount: 60 },
     totalRefunded: { __typename: "Money", amount: 0 },
+    userEmail: "guest@example.com",
+    user: null,
+    billingAddress: { __typename: "Address", firstName: "Amira", lastName: "Ben Ali" },
+    shippingAddress: {
+      __typename: "Address",
+      countryArea: "Sfax",
+      city: "Sakiet Ezzit",
+      country: { __typename: "CountryDisplay", code: "TN", country: "Tunisia" },
+    },
+    lines: [
+      {
+        __typename: "OrderLine",
+        id: "T3JkZXJMaW5lOjE=",
+        productName: "Serum",
+        quantity: 2,
+        thumbnail: { __typename: "Image", url: "https://cdn.example.com/serum.png" },
+        variant: {
+          __typename: "ProductVariant",
+          id: "UHJvZHVjdFZhcmlhbnQ6MQ==",
+          product: { __typename: "Product", id: "UHJvZHVjdDox" },
+        },
+        totalPrice: { __typename: "TaxedMoney", net: { __typename: "Money", amount: 50.5 } },
+      },
+    ],
   };
 
   it("flattens orders and customers for the analytics window", async () => {
@@ -119,6 +143,17 @@ describe("fetchHomeAnalyticsData", () => {
           shippingGross: 7,
           totalCharged: 60,
           totalRefunded: 0,
+          customer: { userId: null, email: "guest@example.com", name: "Amira Ben Ali" },
+          shippingRegion: "Sfax",
+          lines: [
+            {
+              productId: "UHJvZHVjdDox",
+              productName: "Serum",
+              thumbnailUrl: "https://cdn.example.com/serum.png",
+              quantity: 2,
+              totalNet: 50.5,
+            },
+          ],
         },
       ],
       customerJoinDates: ["2026-11-27T10:00:00+00:00"],
