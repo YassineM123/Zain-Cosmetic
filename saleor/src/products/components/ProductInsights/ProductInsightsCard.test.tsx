@@ -24,6 +24,7 @@ const euroChannel = { id: "Q2hhbm5lbDoy", name: "Europe", slug: "eu", currencyCo
 
 const data = (): ProductInsightsData => {
   const window = getAnalyticsWindow("30d", new Date());
+  const createdAt = new Date(window.now.getTime() - 1_000).toISOString();
 
   return {
     window,
@@ -33,14 +34,14 @@ const data = (): ProductInsightsData => {
     ],
     orders: [
       {
-        created: new Date().toISOString(),
+        created: createdAt,
         status: OrderStatus.UNFULFILLED,
         channelId: channel.id,
         customerKey: "email:amira@example.com",
         lines: [{ variantId: "VmFyaWFudDox", productId: PRODUCT, quantity: 3, totalNet: 45 }],
       },
       {
-        created: new Date().toISOString(),
+        created: createdAt,
         status: OrderStatus.UNFULFILLED,
         channelId: euroChannel.id,
         customerKey: "email:amira@example.com",
