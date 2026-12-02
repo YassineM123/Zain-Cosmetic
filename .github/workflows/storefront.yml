@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Audit storefront and service dependencies
+        run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
       - run: node --check marketing-server/server.js
@@ -34,6 +36,25 @@ jobs:
           cp common.env.example common.env
           cp backend.env.example backend.env
           docker compose config --quiet
+      - name: Boot Saleor API and run a live GraphQL smoke test
+        working-directory: saleor-backend
+        run: |
+          docker compose up -d db cache
+          docker compose run --rm api python3 manage.py migrate
+          docker compose up -d api
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error --max-time 5 -H 'Content-Type: application/json' --data '{\"query\":\"{ shop { name } }\"}' http://127.0.0.1:8000/graphql/ | grep -q '\"shop\"'; then
+              echo 'Saleor GraphQL smoke test passed'
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs api db --tail=100
+          exit 1
+      - name: Stop local Saleor services
+        if: always()
+        working-directory: saleor-backend
+        run: docker compose down -v
       - name: Install pinned browser and schema validation tools
         run: npm install --no-save --package-lock=false playwright@1.58.2 graphql@16.11.0
       - name: Install Chromium
@@ -44,3 +65,42 @@ jobs:
           node test/browser.mjs "$RUNNER_TEMP/saleor-schema.graphql"
           node test/unified-browser.mjs
           node test/saas-browser.mjs
+
+  saleor-dashboard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.13.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: saleor/pnpm-lock.yaml
+      - name: Install dashboard dependencies
+        working-directory: saleor
+        run: pnpm install --frozen-lockfile
+      - name: Audit dashboard dependencies
+        working-directory: saleor
+        run: pnpm audit --audit-level high
+      - name: Run complete dashboard unit suite
+        working-directory: saleor
+        run: pnpm exec jest --runInBand
+      - name: Run dashboard lint-rule tests
+        working-directory: saleor
+        run: pnpm run test:lint-rules
+      - name: Type-check dashboard source
+        working-directory: saleor
+        run: pnpm run check-types:src
+      - name: Lint changed analytics and product insights without auto-fixing
+        working-directory: saleor
+        run: pnpm exec eslint src/home/HomeAnalytics src/products/components/ProductInsights src/products/components/ProductUpdatePage/ProductUpdatePage.tsx
+      - name: Check formatting of changed dashboard modules
+        working-directory: saleor
+        run: pnpm exec prettier --check src/home/HomeAnalytics src/products/components/ProductInsights
+      - name: Build Saleor dashboard
+        working-directory: saleor
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm run build

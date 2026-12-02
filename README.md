@@ -368,3 +368,7 @@ MIT License - Open source and free to use.
 ---
 
 **Questions?** Check the docs or open an issue on GitHub.
+
+## Phase 13 — Release validation
+
+See [PHASE-13-RELEASE.md](PHASE-13-RELEASE.md) for the complete automated test matrix, dashboard validation, live local Saleor smoke test, security checks and production acceptance gates. A green CI run is not a substitute for live provider credentials, two independently provisioned SaaS tenants, or a production backup/restore drill.

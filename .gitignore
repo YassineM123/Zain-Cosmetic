@@ -49,3 +49,8 @@ unified/state/
 
 # SaaS registry state
 saas/state/
+
+# Local brainstorming server credentials and runtime state (never commit)
+.superpowers/brainstorm/.last-token
+.superpowers/brainstorm/.last-port
+.superpowers/brainstorm/**/state/
