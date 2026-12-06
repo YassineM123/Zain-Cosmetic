@@ -63,10 +63,12 @@ export function normalizeProduct(node) {
   if (!variants.length) return null;
   const preferred = variants.find(v => v.id === node.defaultVariant?.id && v.limit > 0)
     || variants.find(v => v.limit > 0) || variants[0];
+  const image = imageUrl(node.thumbnail?.url);
+  const gallery = (node.media || []).filter(m => m.type === "IMAGE" && m.url).map(m => imageUrl(m.url));
   return {
     slug: node.slug, name: node.name,
     category: node.category?.slug || "", label: node.category?.name || "Produits",
-    image: imageUrl(node.thumbnail?.url), desc: descriptionText(node.description),
+    image, images: gallery.length ? gallery : [image], desc: descriptionText(node.description),
     variants, variantId: preferred.id, price: preferred.price, limit: preferred.limit,
   };
 }
@@ -78,7 +80,8 @@ export async function loadCatalog(request = graphql, signal) {
       edges { node {
         id slug name description isAvailable
         category { slug name }
-        thumbnail(size: 1024) { url }
+        thumbnail(size: 512) { url }
+        media { url(size: 1024) type }
         defaultVariant { id }
         variants { id name trackInventory quantityAvailable quantityLimitPerCustomer
           pricing { price { gross { amount currency } } }

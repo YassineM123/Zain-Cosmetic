@@ -203,6 +203,16 @@ pnpm run build
 
 Generates optimized build in `dist/` directory.
 
+### Fast local dashboard (daily use)
+The dev server sends every source file separately (500+ requests per page), so
+it is slow to open. For everyday store administration, serve the bundled build:
+```bash
+cd saleor
+pnpm run build:local   # after dashboard code changes (a few minutes)
+pnpm run serve:local   # http://localhost:9002
+```
+Use `pnpm run dev` (port 9000) only while editing dashboard code.
+
 ### Testing
 ```bash
 # Unit and integration tests

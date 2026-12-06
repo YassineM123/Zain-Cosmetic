@@ -7,6 +7,7 @@
   "scripts": {
     "prebuild": "pnpm run generate",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build",
+    "build:local": "cross-env SKIP_SOURCEMAPS=true NODE_OPTIONS=--max-old-space-size=6144 vite build",
     "build-flags": "node scripts/build-flags.cjs",
     "build-storybook": "storybook build",
     "change:add": "changeset add",
@@ -45,6 +46,7 @@
     "release": "node scripts/release.cjs",
     "release:cleanup": "./scripts/release-cleanup.sh",
     "serve:lhci": "cross-env NODE_ENV=production pnpm run server",
+    "serve:local": "vite preview --port 9002 --strictPort",
     "prestart": "pnpm run generate",
     "storybook": "storybook dev -p 6006",
     "test": "jest && pnpm run test:lint-rules",

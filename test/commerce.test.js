@@ -13,6 +13,13 @@ const checkout={id:"checkout",subtotalPrice:{gross:money(50)},shippingPrice:{gro
 test("catalog uses actual variant prices, stock and description",()=>{
  assert.equal(product.price,18.9);assert.equal(product.variants[1].price,25);assert.equal(product.variants[1].limit,2);assert.equal(product.desc,"Un soin");
 });
+test("product gallery lists every product image and falls back to the thumbnail",()=>{
+ const media=[{url:"http://localhost:8000/thumbnail/a/1024/",alt:"A",type:"IMAGE"},{url:"https://youtu.be/x",alt:"",type:"VIDEO"},{url:"/thumbnail/b/1024/",alt:"B",type:"IMAGE"}];
+ const withMedia=normalizeProduct(node({thumbnail:{url:"http://localhost:8000/thumbnail/a/512/"},media}));
+ assert.deepEqual(withMedia.images,["http://localhost:8000/thumbnail/a/1024/","http://localhost:8000/thumbnail/b/1024/"]);
+ assert.equal(withMedia.image,"http://localhost:8000/thumbnail/a/512/");
+ assert.deepEqual(normalizeProduct(node({thumbnail:{url:"http://localhost:8000/t.jpg"}})).images,["http://localhost:8000/t.jpg"]);
+});
 test("unavailable product cannot be purchased",()=>assert.equal(normalizeProduct(node({isAvailable:false})).limit,0));
 test("foreign currency is rejected",()=>assert.equal(normalizeProduct(node({variants:[variant("usd",10,2,"USD")]})),null));
 test("stock and quantity limits are enforced",()=>{

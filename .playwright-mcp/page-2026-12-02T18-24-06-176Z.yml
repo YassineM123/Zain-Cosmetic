@@ -1,0 +1,91 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - button "Menu" [ref=e4] [cursor=pointer]
+    - button "◆ ZAIN COSMETIC" [ref=e8] [cursor=pointer]:
+      - generic [ref=e9]: ◆
+      - strong [ref=e10]: ZAIN
+      - generic [ref=e11]: COSMETIC
+    - generic [ref=e12]:
+      - button [ref=e13] [cursor=pointer]
+      - button "Mon compte" [ref=e17] [cursor=pointer]
+      - button "0" [ref=e21] [cursor=pointer]
+  - complementary [aria-hidden] [ref=e26]:
+    - generic [ref=e27]:
+      - heading [level=2] [ref=e28]: Menu
+      - button [ref=e29] [cursor=pointer]
+    - navigation [ref=e32]:
+      - button [ref=e33] [cursor=pointer]: Accueil
+      - button [ref=e34] [cursor=pointer]: Boutique
+      - button [ref=e35] [cursor=pointer]: Assistant beauté
+      - button [ref=e36] [cursor=pointer]: Mon compte
+      - button [ref=e37] [cursor=pointer]: Mes favoris
+      - button [ref=e38] [cursor=pointer]: À propos
+      - button [ref=e39] [cursor=pointer]: Journal
+      - button [ref=e40] [cursor=pointer]: Contact
+    - generic [ref=e41]:
+      - link [ref=e42] [cursor=pointer]:
+        - /url: https://www.instagram.com/zain_cosmetic7/
+        - text: Instagram
+      - link [ref=e43] [cursor=pointer]:
+        - /url: https://www.facebook.com/p/Zain-Cosmetic-61556159926852/
+        - text: Facebook
+  - complementary [aria-hidden] [ref=e44]:
+    - generic [ref=e45]:
+      - heading [level=2] [ref=e46]: Rechercher
+      - button [ref=e47] [cursor=pointer]
+    - textbox [active] [ref=e50]:
+      - /placeholder: Produit, soin, catégorie…
+    - paragraph [ref=e51]: Chargement du catalogue…
+  - complementary [aria-hidden] [ref=e52]:
+    - generic [ref=e53]:
+      - heading [level=2] [ref=e54]: Votre panier
+      - button [ref=e55] [cursor=pointer]
+    - paragraph [ref=e59]: Chargement du panier…
+  - main [ref=e60]:
+    - generic [ref=e61]:
+      - paragraph [ref=e62]: La boutique
+      - heading "Nos produits" [level=1] [ref=e63]
+    - navigation "Catégories de produits" [ref=e64]:
+      - button "Tous" [pressed] [ref=e65] [cursor=pointer]
+    - generic [ref=e66]:
+      - generic [ref=e67]:
+        - text: Rechercher
+        - searchbox "Rechercher" [ref=e68]
+      - generic [ref=e69]:
+        - text: Trier
+        - combobox "Trier" [ref=e70]:
+          - option "Par défaut" [selected]
+          - option "Prix croissant"
+          - option "Prix décroissant"
+      - generic [ref=e71] [cursor=pointer]:
+        - checkbox "En stock uniquement" [ref=e72]
+        - text: En stock uniquement
+    - status [ref=e73]: Chargement du catalogue…
+  - contentinfo [ref=e75]:
+    - generic [ref=e76]:
+      - button "◆ ZAIN COSMETIC" [ref=e77] [cursor=pointer]:
+        - generic [ref=e78]: ◆
+        - strong [ref=e79]: ZAIN
+        - generic [ref=e80]: COSMETIC
+      - paragraph [ref=e81]: Zain Cosmetic — parfums, soins et maquillage sélectionnés en Tunisie.
+    - generic [ref=e82]:
+      - heading "Explorer" [level=4] [ref=e83]
+      - button "Boutique" [ref=e84] [cursor=pointer]
+      - button "Assistant beauté" [ref=e85] [cursor=pointer]
+      - button "À propos" [ref=e86] [cursor=pointer]
+      - button "Journal" [ref=e87] [cursor=pointer]
+    - generic [ref=e88]:
+      - heading "Aide" [level=4] [ref=e89]
+      - button "Mon compte" [ref=e90] [cursor=pointer]
+      - button "Mes favoris" [ref=e91] [cursor=pointer]
+      - button "Contact" [ref=e92] [cursor=pointer]
+      - button "Conditions" [ref=e93] [cursor=pointer]
+      - button "Retours" [ref=e94] [cursor=pointer]
+      - button "Préférences marketing" [ref=e95] [cursor=pointer]
+    - generic [ref=e96]:
+      - heading "Suivez-nous" [level=4] [ref=e97]
+      - link "Instagram" [ref=e98] [cursor=pointer]:
+        - /url: https://www.instagram.com/zain_cosmetic7/
+      - link "Facebook" [ref=e99] [cursor=pointer]:
+        - /url: https://www.facebook.com/p/Zain-Cosmetic-61556159926852/
+    - paragraph [ref=e100]: © 2026 Zain Cosmetic. Tous droits réservés.
