@@ -121,6 +121,7 @@ export const computeProductInsights = ({
       };
 
       const channelDigits = channelFractionDigits[order.channelId] ?? fractionDigits;
+
       byChannel.set(order.channelId, { ...channel, ...addSales(channel, lines, channelDigits) });
       lines.forEach(line => {
         if (line.variantId) {
