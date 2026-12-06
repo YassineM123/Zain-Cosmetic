@@ -20,7 +20,10 @@ jobs:
       - name: Install storefront dependencies
         run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Build storefront with customer-account routes enabled for E2E
+        run: npm run build
+        env:
+          VITE_CUSTOMER_ACCOUNTS: 'true'
       - run: node --check marketing-server/server.js
       - run: node --check crm/server.js
       - run: node --check intelligence/server.js
