@@ -4,6 +4,51 @@ A full-stack e-commerce management system built on the **Saleor platform**. Feat
 
 **Tech Stack**: TypeScript • React • Vite • Node.js • GraphQL • Tailwind CSS
 
+## Quick Start — run everything with one command
+
+On Windows, from the repository root:
+
+```bash
+npm start
+```
+
+This runs [start-all.ps1](start-all.ps1), which starts Docker Desktop if needed, then each part below, and opens the storefront in the browser. It is safe to run again: anything already running is left alone.
+
+| Part | Address |
+| --- | --- |
+| Storefront | http://localhost:5173 |
+| Admin dashboard | http://localhost:9002 |
+| Saleor GraphQL API | http://localhost:8000/graphql/ |
+| Test mailbox (Mailpit) | http://localhost:8025 |
+
+**First time only**, before `npm start`:
+
+1. Install Node.js 24, pnpm (`corepack enable`) and Docker Desktop.
+2. Configure the backend and create its database and admin account: [saleor-backend/README.md](saleor-backend/README.md).
+3. Copy the root `.env.example` to `.env.local`, then run `npm ci`.
+4. Configure, install and build the dashboard. Copy `saleor/.env.template` to `saleor/.env`, then run:
+   ```bash
+   cd saleor
+   pnpm install
+   pnpm run build:local
+   ```
+   Run `build:local` again after changing dashboard code.
+
+**Optional services** start with the same command once they have a `.env` file. Copy the `.env.example` in the service's folder to `.env` and fill it in by following the linked guide. Services without a `.env` are skipped.
+
+| Service | Default port |
+| --- | --- |
+| [marketing-server](marketing-server/README.md) | 8787 |
+| [crm](crm/README.md) | 8788 |
+| [intelligence](intelligence/README.md) | 8789 |
+| [customer-service](customer-service/README.md) | 8790 |
+| [logistics](logistics/README.md) | 8791 |
+| [agentic](agentic/README.md) | 8792 |
+| [unified](unified/README.md) | 8793 |
+| [saas](saas/README.md) | 8794 |
+
+**To stop:** close the minimized command windows, then run `docker compose -f saleor-backend/docker-compose.yml stop`. Your data is kept.
+
 ## Storefront — Phase 1
 
 The root React/Vite storefront reads the published catalogue, prices and variant IDs from Saleor, in TND. The browser uses the public GraphQL API only; no admin or app credentials belong in a frontend environment file.
@@ -104,6 +149,7 @@ Zain Cosmetic is built on top of **Saleor**, a modern GraphQL-powered e-commerce
 
 ```
 .
+├── start-all.ps1                 # Starts the whole project (npm start)
 ├── saleor/                       # Saleor admin dashboard
 │   ├── src/
 │   │   ├── components/           # Reusable React components

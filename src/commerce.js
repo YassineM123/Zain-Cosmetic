@@ -70,6 +70,10 @@ export function normalizeProduct(node) {
     category: node.category?.slug || "", label: node.category?.name || "Produits",
     image, images: gallery.length ? gallery : [image], desc: descriptionText(node.description),
     variants, variantId: preferred.id, price: preferred.price, limit: preferred.limit,
+    // Optional texts typed in the dashboard "SEO" boxes; src/seo.js falls back to generated ones.
+    seo: { title: node.seoTitle || "", description: node.seoDescription || "" },
+    categorySeo: { title: node.category?.seoTitle || "", description: node.category?.seoDescription || "" },
+    updatedAt: node.updatedAt || "",
   };
 }
 
@@ -78,8 +82,8 @@ export async function loadCatalog(request = graphql, signal) {
     products(first: 20, after: $after, channel: $channel) {
       pageInfo { hasNextPage endCursor }
       edges { node {
-        id slug name description isAvailable
-        category { slug name }
+        id slug name description isAvailable seoTitle seoDescription updatedAt
+        category { slug name seoTitle seoDescription }
         thumbnail(size: 512) { url }
         media { url(size: 1024) type }
         defaultVariant { id }

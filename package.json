@@ -4,10 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File start-all.ps1",
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && node seo/prerender.js",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test test/commerce.test.js test/marketing.test.js test/crm.test.js test/intelligence.test.js test/ops.test.js test/customer.test.js test/logistics.test.js test/agentic.test.js test/unified.test.js test/analytics.test.js test/saas.test.js",
+    "test": "node --test test/commerce.test.js test/marketing.test.js test/crm.test.js test/intelligence.test.js test/ops.test.js test/customer.test.js test/logistics.test.js test/agentic.test.js test/unified.test.js test/analytics.test.js test/saas.test.js test/seo.test.js",
     "marketing:start": "node --env-file=marketing-server/.env marketing-server/server.js",
     "crm:start": "node --env-file=crm/.env crm/server.js",
     "intelligence:start": "node --env-file=intelligence/.env intelligence/server.js",
