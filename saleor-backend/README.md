@@ -1,5 +1,22 @@
 # Local Saleor 3.23 setup
 
+## Perfume catalogue intake
+
+The perfume manifest is `catalog/perfumes.json`. Reconcile it against the complete
+staff-visible Saleor catalogue before applying any change:
+
+```powershell
+python saleor-backend/catalog/import_perfumes.py reconcile --output catalog-report.json
+python saleor-backend/catalog/import_perfumes.py apply
+```
+
+`reconcile` is read-only. `apply` refuses name/SKU conflicts, leaves exact existing
+products untouched, and creates new entries with the configured TND variants and
+stock. Entries marked `status: "draft"` remain unpublished. A product without a
+validated local image is also forced to draft; arbitrary Google-result URLs must not
+be placed in the manifest. Keep unclear screenshot labels in `unresolvedReferences`
+until the exact fragrance and reusable product media are confirmed.
+
 The Compose stack is for local development, not public hosting. Published ports bind to localhost. The dashboard in `../saleor` is unchanged.
 
 From this directory, copy these example files only when the corresponding real file does not exist:
