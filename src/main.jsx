@@ -40,12 +40,12 @@ const tunisia={
  "Zaghouan":["Bir Mcherga","El Fahs","Nadhour","Saouaf","Zaghouan","Zriba"]
 };
 const articles=[
- {slug:"designed-to-keep-your-skin-balanced-fresh-and-naturally-beautiful",title:"Une peau équilibrée, fraîche et naturellement belle",date:"20 mai 2026",image:A+"product-face-cream.png"},
+ {slug:"designed-to-keep-your-skin-balanced-fresh-and-naturally-beautiful",title:"Une peau équilibrée, fraîche et naturellement belle",date:"20 mai 2026",image:A+"blog-floral.jpg"},
  {slug:"bringing-you-luxurious-skincare-inspired-by-nature%E2%80%99s-finest-ingredients",title:"Des soins précieux inspirés des plus beaux ingrédients naturels",date:"15 avril 2026",image:A+"hero-zain.jpg"},
- {slug:"where-nature-meets-science-for-healthy-glowing-skin",title:"Quand la nature rencontre la science pour une peau éclatante",date:"8 avril 2026",image:A+"product-conditioner.png"},
- {slug:"nourishing-your-skin-with-the-power-of-pure-natural-ingredients",title:"Nourrir sa peau grâce à la puissance des ingrédients purs",date:"28 mars 2026",image:A+"product-body-care.png"},
+ {slug:"where-nature-meets-science-for-healthy-glowing-skin",title:"Quand la nature rencontre la science pour une peau éclatante",date:"8 avril 2026",image:A+"blog-fruity.jpg"},
+ {slug:"nourishing-your-skin-with-the-power-of-pure-natural-ingredients",title:"Nourrir sa peau grâce à la puissance des ingrédients purs",date:"28 mars 2026",image:A+"blog-woody.jpg"},
  {slug:"caring-for-your-skin-with-sustainable-and-eco-friendly-skincare-solutions",title:"Prendre soin de sa peau avec des solutions responsables",date:"24 mai 2026",image:A+"hero-zain.jpg"},
- {slug:"gentle-effective-skincare-inspired-by-nature-and-backed-by-care",title:"Des soins doux, efficaces et inspirés par la nature",date:"12 mars 2026",image:A+"product-face-cream.png"},
+ {slug:"gentle-effective-skincare-inspired-by-nature-and-backed-by-care",title:"Des soins doux, efficaces et inspirés par la nature",date:"12 mars 2026",image:A+"blog-floral.jpg"},
 ];
 const money=n=>n.toLocaleString("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3})+" TND";
 const Store=createContext(); const useStore=()=>useContext(Store);

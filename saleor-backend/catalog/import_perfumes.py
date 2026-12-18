@@ -185,7 +185,8 @@ def classify_catalog(perfumes, products):
         elif identity in manifest_identities:
             item.update(action="conflict", reason=f"duplicate manifest identity: {manifest_identities[identity]}")
         elif slug in by_slug:
-            item.update(action="existing", match=by_slug[slug]["slug"], reason="exact slug")
+            action = "sync" if perfume.get("images") and perfume.get("status") == "published" else "existing"
+            item.update(action=action, match=by_slug[slug]["slug"], reason="exact slug")
         else:
             identity_matches = [row for key, rows in by_identity.items()
                                 if key == identity or key.endswith(" " + identity) for row in rows]
@@ -324,7 +325,7 @@ def reconcile_catalog(apply=False, output_path=None):
     unresolved = CATALOG.get("unresolvedReferences", [])
     output = {"mode": "apply" if apply else "dry-run", "summary": {
         action: sum(item["action"] == action for item in report)
-        for action in ("existing", "create", "conflict")}, "items": report,
+        for action in ("existing", "sync", "create", "conflict")}, "items": report,
         "unresolvedReferences": unresolved}
     output["summary"]["unresolved"] = len(unresolved)
     if not apply:
@@ -336,7 +337,7 @@ def reconcile_catalog(apply=False, output_path=None):
     if output["summary"]["conflict"]:
         raise RuntimeError("Refusing to apply while reconciliation conflicts remain; review the dry-run report")
 
-    setup = ensure_setup(api)
+    setup = ensure_setup(api) if output["summary"]["create"] else None
     created = uploaded = 0
     for perfume, item in zip(CATALOG["perfumes"], report):
         if item["action"] == "create":
@@ -345,6 +346,15 @@ def reconcile_catalog(apply=False, output_path=None):
             product = {"id": product_id, "slug": perfume["slug"], "media": []}
             created += 1
             uploaded += upload_missing_media(api, product, perfume, name)
+        elif item["action"] == "sync":
+            product = next(row for row in products if row["slug"] == item["match"])
+            uploaded += upload_missing_media(api, product, perfume, product["name"])
+            channel = api.gql('query($slug: String!) { channel(slug: $slug) { id } }',
+                              {"slug": CHANNEL})["channel"]
+            api.gql("""mutation($p: ID!, $c: ID!) { productChannelListingUpdate(id: $p,
+              input: { updateChannels: [{ channelId: $c, isPublished: true, visibleInListings: true,
+              isAvailableForPurchase: true }] }) { errors { field message } } }""",
+                    {"p": product["id"], "c": channel["id"]})
         # Existing Saleor records are intentionally a complete no-op. The screenshots
         # are not authoritative for live commerce fields or already-imported media.
     output["applied"] = {"created": created, "mediaUploaded": uploaded,
