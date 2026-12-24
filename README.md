@@ -1,6 +1,8 @@
-# Zain Cosmetic - E-Commerce Dashboard
+# Zain Cosmetic: E-Commerce Platform
 
-A full-stack e-commerce management system built on the **Saleor platform**. Features a professional product dashboard, order management, customer analytics, and multi-channel sales integration.
+E-commerce platform for a cosmetics store, built on [Saleor](https://github.com/saleor/saleor). It combines a customer storefront, a customized admin dashboard, a CRM inbox, analytics and logistics modules.
+
+**Status:** in development. Orders and external services must be configured and tested before going live.
 
 **Tech Stack**: TypeScript • React • Vite • Node.js • GraphQL • Tailwind CSS
 
@@ -361,13 +363,6 @@ pnpm run test
 ```
 
 Runs Jest tests for all `.test.ts` and `.test.tsx` files.
-
-## Performance
-
-- **Build Time**: ~30-60 seconds (Vite)
-- **Bundle Size**: ~1.2 MB (gzipped)
-- **Lighthouse**: 90+ scores (performance, accessibility)
-- **GraphQL**: Optimized queries with caching
 
 ## Customization
 
