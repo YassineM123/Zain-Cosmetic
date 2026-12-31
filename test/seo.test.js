@@ -8,6 +8,7 @@ import { createBrand } from "../src/brand.js";
 import { normalizeProduct } from "../src/commerce.js";
 import { cleanOrigin, seoFor, headTags, renderHead, renderSnapshot, sitemapRoutes, sitemapXml } from "../src/seo.js";
 import { prerender } from "../seo/prerender.js";
+import { articles as journal } from "../src/articles.js";
 
 const brand=createBrand({}), origin="https://shop.example.tn";
 const variant=(id,amount,quantityAvailable=5)=>({id,name:id,trackInventory:true,quantityAvailable,pricing:{price:{gross:{amount,currency:"TND"}}}});
@@ -57,13 +58,25 @@ test("category and shop pages list their products",()=>{
  assert.equal(seo("/shop").canonical,origin+"/shop/categories/all");
  assert.equal(seo("/shop").jsonLd[1].itemListElement.length,2);
 });
-test("private, unknown and placeholder pages are kept out of the index",()=>{
- const articles=[{slug:"conseil",title:"Conseil"}];
- for(const route of ["/checkout","/favorites","/account/reset","/nope","/shop/unknown","/shop/categories/unknown","/blog/conseil","/%E0%A4%A"]){
-  const meta=seo(route,{articles});assert.equal(meta.robots,"noindex, follow",route);assert.equal(meta.canonical,"",route);
+test("private and unknown pages are kept out of the index",()=>{
+ for(const route of ["/checkout","/favorites","/account/reset","/nope","/shop/unknown","/shop/categories/unknown","/blog/unknown","/%E0%A4%A"]){
+  const meta=seo(route,{articles:journal});assert.equal(meta.robots,"noindex, follow",route);assert.equal(meta.canonical,"",route);
  }
- assert.equal(seo("/blog/conseil",{articles}).title,"Conseil | Zain Cosmetic");
  assert.equal(seo("/blog").robots,"");
+});
+test("journal articles are distinct, indexable and described to Google",()=>{
+ assert.ok(journal.length>=6);
+ for(const key of ["slug","title","summary","lead"])assert.equal(new Set(journal.map(a=>a[key])).size,journal.length,key+" must be unique");
+ for(const a of journal){
+  assert.match(a.slug,/^[a-z0-9-]+$/,a.slug);assert.match(a.published,/^\d{4}-\d{2}-\d{2}$/);assert.ok(a.summary.length<=160,a.slug+" summary too long");
+  assert.ok(a.sections.length>=3&&a.sections.every(x=>x.heading&&(x.text?.length||x.list?.length)),a.slug);
+  const meta=seo("/blog/"+a.slug,{articles:journal});
+  assert.equal(meta.robots,"");assert.equal(meta.canonical,origin+"/blog/"+a.slug);assert.equal(meta.type,"article");
+  assert.equal(meta.title,a.title+" | Zain Cosmetic");assert.equal(meta.description,a.summary);assert.equal(meta.image,origin+a.image);
+  assert.deepEqual(meta.jsonLd.map(x=>x["@type"]),["BlogPosting","BreadcrumbList"]);
+  assert.equal(meta.jsonLd[0].datePublished,a.published);assert.equal(meta.jsonLd[0].publisher.name,"Zain Cosmetic");
+ }
+ assert.deepEqual(seo("/blog",{articles:journal}).links.slice(1),journal.map(a=>["/blog/"+a.slug,a.title]));
 });
 test("a product still loading is never marked noindex",()=>{
  const meta=seoFor("/shop/inspire-test",{brand,products:[],origin,ready:false});
@@ -81,6 +94,8 @@ test("sitemap lists indexable pages only, with product dates",()=>{
  const xml=sitemapXml(origin,products);
  assert.match(xml,/<url><loc>https:\/\/shop\.example\.tn\/shop\/inspire-test<\/loc><lastmod>2026-12-02<\/lastmod><\/url>/);
  assert.equal(/checkout|favorites|account|blog\//.test(xml),false);
+ assert.deepEqual(sitemapRoutes(products,journal).slice(-journal.length),journal.map(a=>"/blog/"+a.slug));
+ assert.match(sitemapXml(origin,products,journal),new RegExp("<loc>"+origin.replaceAll(".","\\.")+"/blog/"+journal[0].slug+"</loc><lastmod>"+journal[0].published+"</lastmod>"));
 });
 test("prerender writes one HTML file per page, the sitemap and robots.txt",async()=>{
  const dist=await mkdtemp(path.join(os.tmpdir(),"zain-seo-"));
@@ -96,6 +111,7 @@ test("prerender writes one HTML file per page, the sitemap and robots.txt",async
   assert.match(await readFile(path.join(dist,"index.html"),"utf8"),/"@type":"OnlineStore"/);
   assert.equal(await readFile(path.join(dist,"200.html"),"utf8").then(x=>x.includes("<title>x</title>")),true);
   assert.equal(existsSync(path.join(dist,"shop","categories","parfums-floral.html")),true);assert.equal(existsSync(path.join(dist,"evil.html")),false);
+  assert.match(await readFile(path.join(dist,"blog",journal[0].slug+".html"),"utf8"),/"@type":"BlogPosting"/);
   assert.match(await readFile(path.join(dist,"robots.txt"),"utf8"),/Sitemap: https:\/\/shop\.example\.tn\/sitemap\.xml/);
   // Without a reachable catalogue or a site address the build still succeeds, loudly.
   const offline=[];await prerender({dist,env:{},request:async()=>{throw new Error("offline");},log:x=>offline.push(x)});

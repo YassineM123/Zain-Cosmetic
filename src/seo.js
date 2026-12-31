@@ -40,7 +40,7 @@ export function seoFor(path, { brand, products = [], articles = [], origin = "",
     title: title.includes(brand.name) ? title : title + " | " + brand.name,
     heading: title, description: clip(description), image: absImage(defaultImage), links: [], jsonLd: [], ...extra,
   });
-  // Private, empty or placeholder pages stay out of Google but keep passing their links on.
+  // Private, empty or unknown pages stay out of Google but keep passing their links on.
   const hidden = (route, title) => page(route, title, brand.description, { canonical: "", robots: "noindex, follow" });
   // While the catalogue loads the route may still turn out to be valid: no robots tag yet.
   const pending = route => page(route, brand.seoTitle, brand.seoDescription, { canonical: "" });
@@ -115,9 +115,16 @@ export function seoFor(path, { brand, products = [], articles = [], origin = "",
   }
   const article = clean.match(/^\/blog\/(.+)$/);
   if (article) {
-    const a = articles.find(x => decodeURI(x.slug) === article[1]);
-    // Every article still shows the same placeholder text; indexing six copies would count as duplicates.
-    return hidden(clean, a ? a.title : "Page introuvable");
+    const a = articles.find(x => x.slug === article[1]);
+    if (!a) return hidden(clean, "Page introuvable");
+    const organization = { "@type": "Organization", name: brand.name };
+    return page(clean, a.title, a.summary, {
+      type: "article", image: absImage(a.image), links: [["/blog", "Journal"], shop],
+      jsonLd: [{
+        "@context": "https://schema.org", "@type": "BlogPosting", headline: a.title, description: a.summary, url: abs(clean),
+        image: absImage(a.image), datePublished: a.published, inLanguage: "fr-TN", author: organization, publisher: organization,
+      }, crumbs([home, ["Journal", "/blog"], [a.title, clean]])],
+    });
   }
   const simple = {
     "/about": ["À propos de " + brand.name, "Une vision tunisienne de la beauté : personnelle, élégante et accessible. Découvrez l'histoire et les engagements de " + brand.name + "."],
@@ -127,7 +134,8 @@ export function seoFor(path, { brand, products = [], articles = [], origin = "",
     "/terms-conditions": ["Conditions générales de vente", "Commandes, prix en dinars tunisiens, livraison et service client : les conditions d'achat chez " + brand.name + "."],
     "/refund-policy": ["Retours et remboursements", "Retour possible dans les 7 jours suivant la réception pour un produit non ouvert. Conditions et démarche chez " + brand.name + "."],
   }[clean];
-  if (simple) return page(clean, simple[0], simple[1], { links: [shop], jsonLd: [crumbs([home, [simple[0], clean]])] });
+  const articleLinks = clean === "/blog" ? articles.map(a => ["/blog/" + a.slug, a.title]) : [];
+  if (simple) return page(clean, simple[0], simple[1], { links: [shop, ...articleLinks], jsonLd: [crumbs([home, [simple[0], clean]])] });
   const privatePage = { "/checkout": "Finaliser la commande", "/favorites": "Mes favoris" }[clean] || (clean.startsWith("/account") ? "Mon compte" : "");
   return hidden(clean, privatePage || "Page introuvable");
 }
@@ -172,11 +180,11 @@ export function applyHead(meta, doc = document) {
   }
 }
 
-export function sitemapRoutes(products = []) {
-  return [...staticRoutes, ...categoriesOf(products).map(([slug]) => "/shop/categories/" + slug), ...products.map(p => "/shop/" + p.slug)];
+export function sitemapRoutes(products = [], articles = []) {
+  return [...staticRoutes, ...categoriesOf(products).map(([slug]) => "/shop/categories/" + slug), ...products.map(p => "/shop/" + p.slug), ...articles.map(a => "/blog/" + a.slug)];
 }
-export function sitemapXml(origin, products = []) {
-  const updated = new Map(products.map(p => ["/shop/" + p.slug, /^\d{4}-\d{2}-\d{2}/.exec(p.updatedAt || "")?.[0]]));
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapRoutes(products).map(route =>
+export function sitemapXml(origin, products = [], articles = []) {
+  const updated = new Map([...products.map(p => ["/shop/" + p.slug, /^\d{4}-\d{2}-\d{2}/.exec(p.updatedAt || "")?.[0]]), ...articles.map(a => ["/blog/" + a.slug, a.published])]);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapRoutes(products, articles).map(route =>
     "  <url><loc>" + escapeHtml(origin + encodeURI(route)) + "</loc>" + (updated.get(route) ? "<lastmod>" + updated.get(route) + "</lastmod>" : "") + "</url>\n").join("") + "</urlset>\n";
 }
