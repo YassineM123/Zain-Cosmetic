@@ -7,7 +7,7 @@ export const articles = [
   {
     slug: "choisir-son-parfum-familles-olfactives",
     title: "Comment choisir son parfum : les 6 familles olfactives",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "blog-floral.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "blog-floral.jpg",
     summary: "Floral, gourmand, fruité, oriental, musqué ou frais : repérez la famille olfactive qui vous correspond avant de choisir votre parfum.",
     lead: "Devant une longue liste de parfums, le plus simple est de commencer par la famille olfactive : elle résume en un mot l’ambiance générale d’une fragrance.",
     sections: [
@@ -35,7 +35,7 @@ export const articles = [
   {
     slug: "notes-de-tete-coeur-fond-pyramide-olfactive",
     title: "Notes de tête, de cœur et de fond : comprendre la pyramide olfactive",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "hero-zain.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "hero-zain.jpg",
     summary: "Un parfum évolue pendant des heures. Notes de tête, de cœur et de fond : comment lire une pyramide olfactive avant d’acheter.",
     lead: "Un parfum ne sent pas la même chose à la première minute et trois heures plus tard. Cette évolution se décrit en trois étages : c’est la pyramide olfactive.",
     sections: [
@@ -59,7 +59,7 @@ export const articles = [
   {
     slug: "faire-tenir-son-parfum-plus-longtemps",
     title: "Faire tenir son parfum plus longtemps : 7 gestes simples",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "story-zain.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "story-zain.jpg",
     summary: "Peau hydratée, points de pulsation, vêtements, conservation : sept gestes simples pour que votre parfum tienne plus longtemps.",
     lead: "La tenue d’un parfum dépend de sa composition, mais aussi beaucoup de la façon dont on l’applique et dont on le conserve.",
     sections: [
@@ -85,7 +85,7 @@ export const articles = [
   {
     slug: "parfum-inspire-definition",
     title: "Parfum inspiré : ce que c’est, et ce que ce n’est pas",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "blog-woody.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "blog-woody.jpg",
     summary: "Nos parfums s’inspirent de l’univers olfactif de grandes fragrances, sans en être des copies ni des produits de ces marques. Explications.",
     lead: "Nos parfums portent la mention « Inspiré de ». Voici, simplement, ce que cela veut dire.",
     sections: [
@@ -108,7 +108,7 @@ export const articles = [
   {
     slug: "quel-parfum-selon-la-saison-en-tunisie",
     title: "Quel parfum porter selon la saison en Tunisie ?",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "blog-fruity.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "blog-fruity.jpg",
     summary: "Chaleur d’été, soirées d’hiver, mariages et fêtes : quelles familles de parfums privilégier selon la saison en Tunisie.",
     lead: "La chaleur amplifie un parfum, le froid l’atténue. Sous le climat tunisien, adapter sa fragrance à la saison change vraiment l’expérience.",
     sections: [
@@ -132,7 +132,7 @@ export const articles = [
   {
     slug: "30-50-ou-100-ml-quel-format-choisir",
     title: "30, 50 ou 100 ml : quel format de parfum choisir ?",
-    date: "1 janvier 2027", published: "2027-01-01", image: A + "hero-zain.jpg",
+    date: "31 décembre 2026", published: "2026-12-31", image: A + "hero-zain.jpg",
     summary: "Découverte, usage quotidien ou parfum signature : comment choisir entre les formats 30, 50 et 100 ml.",
     lead: "Le bon format dépend moins du prix que de l’usage : combien de fois par semaine porterez-vous ce parfum, et où ?",
     sections: [
