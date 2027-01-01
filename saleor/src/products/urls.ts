@@ -10,6 +10,7 @@ import {
   FilterElement,
 } from "@dashboard/components/ConditionalFilter/FilterElement/FilterElement";
 import { prepareStructure } from "@dashboard/components/ConditionalFilter/ValueProvider/utils";
+import { getStorefrontUrl } from "@dashboard/config";
 import { stringify } from "qs";
 import urlJoin from "url-join";
 
@@ -243,3 +244,10 @@ export const productImageUrl = (
   productImagePath(encodeURIComponent(productId), encodeURIComponent(imageId)) +
   "?" +
   stringifyQs(params);
+
+/** Address of the product page on the customer-facing storefront, or null when it cannot be built. */
+export const storefrontProductUrl = (slug: string | null | undefined): string | null => {
+  const storefrontUrl = getStorefrontUrl();
+
+  return storefrontUrl && slug ? `${storefrontUrl}/shop/${encodeURIComponent(slug)}` : null;
+};

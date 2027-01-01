@@ -8947,6 +8947,10 @@
   "V2JtVu": {
     "string": "Same as implicit AND, using explicit keyword"
   },
+  "V2h0iC": {
+    "context": "shortcut that opens the customer-facing storefront in a new tab",
+    "string": "Storefront"
+  },
   "V4BDBb": {
     "context": "customer type detail page, top-bar metadata button tooltip",
     "string": "Edit customer type metadata"
@@ -14231,6 +14235,10 @@
   "oC8ex3": {
     "context": "product type kind option description",
     "string": "Sold like a product; buying it issues a gift card customers can spend."
+  },
+  "oD1d9Z": {
+    "context": "product detail page menu, opens the product page of the storefront in a new tab",
+    "string": "View on storefront"
   },
   "oEE4gd": {
     "context": "Product save pipeline step label",

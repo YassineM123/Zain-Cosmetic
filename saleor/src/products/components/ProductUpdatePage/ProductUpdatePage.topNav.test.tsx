@@ -216,4 +216,40 @@ describe("ProductUpdatePage top nav", () => {
     // Assert
     expect(onDelete).toHaveBeenCalled();
   });
+
+  it("opens the product on the storefront from the cogs menu", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    const open = jest.spyOn(window, "open").mockImplementation(() => null);
+
+    window.__SALEOR_CONFIG__.STOREFRONT_URL = "http://localhost:5173";
+    renderPage();
+
+    // Act
+    await user.click(screen.getByTestId("show-more-button"));
+    await user.click(screen.getByTestId("view-on-storefront"));
+
+    // Assert
+    expect(open).toHaveBeenCalledWith(
+      `http://localhost:5173/shop/${mockProduct.slug}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+
+    delete window.__SALEOR_CONFIG__.STOREFRONT_URL;
+    open.mockRestore();
+  });
+
+  it("does not offer the storefront link when no storefront is configured", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    renderPage();
+
+    // Act
+    await user.click(screen.getByTestId("show-more-button"));
+
+    // Assert
+    expect(screen.queryByTestId("view-on-storefront")).not.toBeInTheDocument();
+  });
 });

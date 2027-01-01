@@ -24,6 +24,7 @@ declare interface Window {
     EXTENSIONS_API_URL?: string;
     IS_CLOUD_INSTANCE?: string;
     SALEOR_CLOUD_APP_DOMAIN?: string;
+    STOREFRONT_URL?: string;
   };
 }
 

@@ -1,4 +1,4 @@
-import { getAbsoluteApiUrl, getApiUrl } from "@dashboard/config";
+import { getAbsoluteApiUrl, getApiUrl, getStorefrontUrl } from "@dashboard/config";
 
 describe("global config", () => {
   const { location } = window;
@@ -55,6 +55,30 @@ describe("global config", () => {
       window.__SALEOR_CONFIG__.API_URL = envParam;
 
       expect(getAbsoluteApiUrl()).toEqual(expected);
+    });
+  });
+
+  describe("getStorefrontUrl", () => {
+    afterEach(() => {
+      delete window.__SALEOR_CONFIG__.STOREFRONT_URL;
+    });
+
+    it.each<{ envParam: string | undefined; expected: string | null }>([
+      { envParam: "http://localhost:5173", expected: "http://localhost:5173" },
+      { envParam: " https://shop.example.tn/ ", expected: "https://shop.example.tn" },
+      { envParam: undefined, expected: null },
+      { envParam: "", expected: null },
+      { envParam: "not a url", expected: null },
+      { envParam: "javascript:alert(1)", expected: null },
+    ])("Returns the storefront origin or null: %s", ({ envParam, expected }) => {
+      // Arrange
+      window.__SALEOR_CONFIG__.STOREFRONT_URL = envParam;
+
+      // Act
+      const result = getStorefrontUrl();
+
+      // Assert
+      expect(result).toEqual(expected);
     });
   });
 });

@@ -124,4 +124,24 @@ describe("Sidebar", () => {
     // Assert
     expect(actionCallback).toHaveBeenCalledWith(true);
   });
+  it("should open the storefront in a new tab from the storefront shortcut", async () => {
+    // Arrange
+    const open = jest.spyOn(window, "open").mockImplementation(() => null);
+
+    window.__SALEOR_CONFIG__.STOREFRONT_URL = "http://localhost:5173";
+    render(<Sidebar />, { wrapper: Wrapper });
+    // Act
+    await userEvent.click(screen.getByText("Storefront"));
+    // Assert
+    expect(open).toHaveBeenCalledWith("http://localhost:5173", "_blank", "noopener,noreferrer");
+
+    delete window.__SALEOR_CONFIG__.STOREFRONT_URL;
+    open.mockRestore();
+  });
+  it("should not render the storefront shortcut when no storefront is configured", () => {
+    // Arrange & Act
+    render(<Sidebar />, { wrapper: Wrapper });
+    // Assert
+    expect(screen.queryByText("Storefront")).not.toBeInTheDocument();
+  });
 });

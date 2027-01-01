@@ -1,7 +1,9 @@
 import { useDevModeContext } from "@dashboard/components/DevModePanel/hooks";
 import { useNavigatorSearchContext } from "@dashboard/components/NavigatorSearch/useNavigatorSearchContext";
+import { getStorefrontUrl } from "@dashboard/config";
 import { GiftIcon } from "@dashboard/icons/GiftIcon";
 import { GraphqlIcon } from "@dashboard/icons/GraphqlIcon";
+import { StorefrontIcon } from "@dashboard/icons/StorefrontIcon";
 import { TerminalIcon } from "@dashboard/icons/TerminalIcon";
 import { useAllRipplesModalState } from "@dashboard/ripples/state";
 import { useCallback, useMemo } from "react";
@@ -34,6 +36,7 @@ export const useShortcuts = (): Shortcut[] => {
   }, []);
 
   const { setModalState } = useAllRipplesModalState();
+  const storefrontUrl = getStorefrontUrl();
 
   const shortcuts = useMemo(
     () => [
@@ -51,6 +54,18 @@ export const useShortcuts = (): Shortcut[] => {
         shortcut: `${controlKey} + '`,
         action: handleOpenPlayground,
       },
+      ...(storefrontUrl
+        ? [
+            {
+              id: "storefront",
+              name: intl.formatMessage(shortcutsMessages.storefront),
+              icon: <StorefrontIcon />,
+              action: () => {
+                window.open(storefrontUrl, "_blank", "noopener,noreferrer");
+              },
+            },
+          ]
+        : []),
       {
         id: "recent-changes-ripples",
         name: intl.formatMessage(shortcutsMessages.recentChanges),
@@ -60,7 +75,7 @@ export const useShortcuts = (): Shortcut[] => {
         },
       },
     ],
-    [intl],
+    [intl, storefrontUrl],
   );
 
   return shortcuts;

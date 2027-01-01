@@ -40,6 +40,20 @@ export const IS_CLOUD_INSTANCE = window.__SALEOR_CONFIG__.IS_CLOUD_INSTANCE === 
 export const getSaleorCloudAppDomain = (): string | null =>
   window?.__SALEOR_CONFIG__?.SALEOR_CLOUD_APP_DOMAIN || null;
 
+/**
+ * Origin of the customer-facing storefront (e.g. http://localhost:5173), or null when
+ * STOREFRONT_URL is unset or is not an http(s) address. Links to the storefront are hidden then.
+ */
+export const getStorefrontUrl = (): string | null => {
+  try {
+    const url = new URL((window?.__SALEOR_CONFIG__?.STOREFRONT_URL ?? "").trim());
+
+    return ["http:", "https:"].includes(url.protocol) ? url.origin : null;
+  } catch {
+    return null;
+  }
+};
+
 export const getExtensionsConfig = () => ({
   extensionsApiUri: window.__SALEOR_CONFIG__.EXTENSIONS_API_URL,
 });

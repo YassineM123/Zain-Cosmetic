@@ -11,6 +11,11 @@ export const messages = defineMessages({
     defaultMessage: "Product type settings",
     description: "product detail page menu, opens product type configuration",
   },
+  viewOnStorefront: {
+    id: "oD1d9Z",
+    defaultMessage: "View on storefront",
+    description: "product detail page menu, opens the product page of the storefront in a new tab",
+  },
   openGraphiQL: {
     id: "PDw0YN",
     defaultMessage: "Open this product in GraphiQL",

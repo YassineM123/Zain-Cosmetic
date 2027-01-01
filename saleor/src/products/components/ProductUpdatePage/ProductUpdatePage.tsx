@@ -64,7 +64,12 @@ import { ProductOrganization } from "@dashboard/products/components/ProductOrgan
 import { mapByChannel } from "@dashboard/products/components/ProductUpdatePage/utils";
 import { defaultGraphiQLQuery } from "@dashboard/products/queries";
 import { rippleProductMetadata } from "@dashboard/products/ripples/productMetadata";
-import { productImageUrl, productListPath, productListUrl } from "@dashboard/products/urls";
+import {
+  productImageUrl,
+  productListPath,
+  productListUrl,
+  storefrontProductUrl,
+} from "@dashboard/products/urls";
 import { type ChoiceWithAncestors, getChoicesWithAncestors } from "@dashboard/products/utils/utils";
 import { type ProductVariantListError } from "@dashboard/products/views/ProductUpdate/handlers/errors";
 import { type ProductSaveStepResult } from "@dashboard/products/views/ProductUpdate/handlers/productSaveSteps";
@@ -77,7 +82,7 @@ import { type FetchMoreProps, type RelayToFlat } from "@dashboard/types";
 import { type UseRichTextResult } from "@dashboard/utils/richText/useRichText";
 import { type OutputData } from "@editorjs/editorjs";
 import { Box, Divider, type Option } from "@saleor/macaw-ui-next";
-import { ListChecks, Shapes, Trash2 } from "lucide-react";
+import { ExternalLink, ListChecks, Shapes, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 
@@ -583,6 +588,17 @@ const ProductUpdatePage = ({
             onSelect: () => navigate(productTypeUrl(product.productType.id)),
             testId: "open-product-type-settings",
             icon: <Shapes size={iconSize.small} strokeWidth={iconStrokeWidthBySize.small} />,
+          });
+        }
+
+        const storefrontUrl = storefrontProductUrl(product?.slug);
+
+        if (storefrontUrl) {
+          menuItems.push({
+            label: intl.formatMessage(messages.viewOnStorefront),
+            onSelect: () => window.open(storefrontUrl, "_blank", "noopener,noreferrer"),
+            testId: "view-on-storefront",
+            icon: <ExternalLink size={iconSize.small} strokeWidth={iconStrokeWidthBySize.small} />,
           });
         }
 

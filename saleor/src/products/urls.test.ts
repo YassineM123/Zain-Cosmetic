@@ -2,7 +2,44 @@ import {
   productListPath,
   productListUrlWithProductType,
   productListUrlWithProductTypes,
+  storefrontProductUrl,
 } from "./urls";
+
+describe("storefrontProductUrl", () => {
+  afterEach(() => {
+    delete window.__SALEOR_CONFIG__.STOREFRONT_URL;
+  });
+
+  it("should link to the product page of the configured storefront", () => {
+    // Arrange
+    window.__SALEOR_CONFIG__.STOREFRONT_URL = "http://localhost:5173/";
+
+    // Act
+    const result = storefrontProductUrl("inspire-chloe eau");
+
+    // Assert
+    expect(result).toBe("http://localhost:5173/shop/inspire-chloe%20eau");
+  });
+
+  it("should return null when no storefront is configured", () => {
+    // Arrange & Act
+    const result = storefrontProductUrl("inspire-chloe");
+
+    // Assert
+    expect(result).toBeNull();
+  });
+
+  it("should return null when the product has no slug", () => {
+    // Arrange
+    window.__SALEOR_CONFIG__.STOREFRONT_URL = "http://localhost:5173";
+
+    // Act
+    const result = storefrontProductUrl(undefined);
+
+    // Assert
+    expect(result).toBeNull();
+  });
+});
 
 describe("productListUrlWithProductType", () => {
   it("should return productListPath when product type is undefined", () => {
